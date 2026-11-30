@@ -457,7 +457,7 @@ for(let i=0;i<bx.length;i++)for(let k=i+1;k<bx.length;k++){const u=bx[i],v=bx[k]
 const G={};bx.forEach((u,i)=>{const r=F(i),d=hav({lat:c[0],lon:c[1]},{lat:Math.min(Math.max(c[0],u[0]),u[2]),lon:Math.min(Math.max(c[1],u[1]),u[3])}),g=G[r]=G[r]||{l:0,d:1e9};g.l+=u[4];g.d=Math.min(g.d,d)});
 let best=null;Object.entries(G).forEach(([r,g])=>{if(g.d<4000&&(!best||g.l>G[best].l))best=r});if(best==null)Object.entries(G).forEach(([r,g])=>{if(!best||g.l>G[best].l)best=r});
 return j.filter((_,i)=>F(i)==best)}
-async function loadBB(name,q,key,fr){const tk=++detTok;DET={name,status:'Lade Pisten & Lifte aus OpenStreetMap …',fr};hlN=null;render();
+async function loadBB(name,q,key,fr){try{let rr=JSON.parse(localStorage.getItem('sk_recent_resorts')||'[]');rr=rr.filter(x=>x.key!==key);rr.unshift({key,bb:q,name});localStorage.setItem('sk_recent_resorts',JSON.stringify(rr.slice(0,8)))}catch(e){}const tk=++detTok;DET={name,status:'Lade Pisten & Lifte aus OpenStreetMap …',fr};hlN=null;render();
  try{const ck='st_det2_'+key;let j=LS(ck);
   if(!j){const bb='('+q.join(',')+')',qq='[out:json][timeout:40];(way["piste:type"="downhill"]'+bb+';way["aerialway"~"^(gondola|cable_car|chair_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|mixed_lift|rope_tow|funicular)$"]'+bb+';);out geom tags;';let d=null,err=null;
    try{d=await Promise.any(OV.map(async(u,i)=>{if(i)await new Promise(r=>setTimeout(r,i*2500));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),22000);try{const res=await fetch(u,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(qq)});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json()}finally{clearTimeout(tm)}}))}catch(e){err=(e.errors&&e.errors[0])||e}
@@ -690,21 +690,21 @@ const api={
  eu(){EM.fitBounds([[34,-12],[71,32]])},
  near(){if(!navigator.geolocation)return msg('Kein GPS in diesem Browser.');navigator.geolocation.getCurrentPosition(p=>{NR=[p.coords.latitude,p.coords.longitude];EM.flyTo(NR,9);nearL()},()=>msg('Kein Standort verfügbar.'),{timeout:15000,maximumAge:60000})},
  visible(){ls('st_euok','1');onMove();upd()},
- all(){ls('st_euok','1');CT.forEach(c=>enq(c[0],false,true));pfTiles()},
+ all(){ls('st_euok','1');CT.forEach(c=>enq(c[0],false,true));msg('Skigebietsdaten werden geladen. Kartenbilder werden beim Öffnen passend nachgeladen (keine massenhaften Tile-Downloads).')},
  async geo(){const q=($('#euq').value||'').trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)),j=await r.json();if(!j.length)return msg('Ort nicht gefunden.');const b=j[0].boundingbox.map(Number);EM.fitBounds([[b[0],b[2]],[b[1],b[3]]])}catch(e){msg('Suche nicht möglich. Das klappt nur mit Internet.')}}};
 window.skEU=api;
 function nearL(){const R=$('#euN');if(!R||!NR)return;const me={lat:NR[0],lon:NR[1]};R.innerHTML='<div class="s">In deiner Nähe:</div>'+filt().map(a=>[a,hav(me,{lat:a.la,lon:a.lo})]).sort((x,y)=>x[1]-y[1]).slice(0,8).map(([a,d])=>'<button class="tag" onclick="skEU.go(\''+a.id+'\')">'+esc(dn(a))+' · '+Math.round(d/1000)+' km</button>').join('')}
 function srch(){const q=($('#euq').value||'').trim().toLowerCase(),R=$('#euR');if(q.length<2){R.innerHTML='';return}
  const cs=CT.filter(c=>c[1].toLowerCase().includes(q)||c[0].toLowerCase()===q),as=AR.filter(a=>a.n&&a.n.toLowerCase().includes(q)).slice(0,25);
- R.innerHTML=cs.map(c=>'<button class="tag" onclick="skEU.ctry(\''+c[0]+'\')">🌍 '+esc(c[1])+'</button>').join('')+as.map(a=>'<button class="tag" onclick="skEU.go(\''+a.id+'\')">'+esc(a.n)+' · '+a.c+'</button>').join('')+(cs.length||as.length?'':'<span class="s">Nichts in der Datenbank. </span><button class="tag d" onclick="skEU.geo()">Ort/Region über OpenStreetMap suchen</button>')}
+ R.innerHTML=cs.map(c=>'<button class="tag" onclick="skEU.ctry(\''+c[0]+'\')">'+window.skUiIcon("globe")+' '+esc(c[1])+'</button>').join('')+as.map(a=>'<button class="tag" onclick="skEU.go(\''+a.id+'\')">'+esc(a.n)+' · '+a.c+'</button>').join('')+(cs.length||as.length?'':'<span class="s">Nichts in der Datenbank. </span><button class="tag d" onclick="skEU.geo()">Ort/Region über OpenStreetMap suchen</button>')}
 function upd(){const e=$('#euS');if(!e)return;const n=CT.filter(c=>CO[c[0]]&&CO[c[0]].t).length,er=CT.filter(c=>CO[c[0]]&&CO[c[0]].err&&!CO[c[0]].t).length,T=Math.max(0,...Object.values(CO).map(c=>c.t||0));
  e.innerHTML=filt().length+' von '+AR.length+' Skigebieten · Länder geladen: '+n+'/'+CT.length+(er?' · '+er+' nicht erreichbar':'')+(busy?' · lädt …':'')+(PF?' · '+PF:'')+'<br>Quelle: © OpenStreetMap-Mitwirkende (ODbL)'+(T?' · Stand '+new Date(T).toLocaleDateString('de-DE'):' · noch keine Länderdaten (Auswahlliste der App)')+(AUTO()?'':'<br>Mobilfunk/unbekannt: Daten werden nur nach Tippen geladen.')}
 const opt=(a,c)=>a.map(([v,l])=>'<option value="'+v+'"'+(String(c)===String(v)?' selected':'')+'>'+l+'</option>').join('');
 function panel(){return '<div class="card eu"><div style="display:flex;gap:8px"><input id="euq" placeholder="Skigebiet, Land oder Region suchen …"><button class="btn" style="width:auto;margin:0;padding:0 16px" id="eub">Suchen</button></div><div id="euR" style="margin-top:4px"></div>'+
  '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><select data-f="c">'+opt([['','Alle Länder']].concat(CT.map(c=>[c[0],c[1]]).sort((a,b)=>a[1].localeCompare(b[1],'de'))),FS.c)+'</select><select data-f="s">'+opt([['','Jede Größe'],['g','Groß'],['m','Mittel'],['s','Klein']],FS.s)+'</select><select data-f="pk">'+opt([[0,'Pisten-km: alle'],[10,'≥ 10 km'],[50,'≥ 50 km'],[100,'≥ 100 km'],[200,'≥ 200 km']],FS.pk)+'</select><select data-f="l">'+opt([[0,'Lifte: alle'],[1,'≥ 1'],[5,'≥ 5'],[10,'≥ 10'],[25,'≥ 25']],FS.l)+'</select></div>'+
- '<div style="margin-top:6px"><button class="tag chip '+(FS.fav?'on':'')+'" id="euf">★ Favoriten ('+FV.length+')</button><button class="tag chip" onclick="skEU.near()">📍 In der Nähe</button><button class="tag chip" onclick="skEU.eu()">🌍 Ganz Europa</button></div><div id="euN"></div>'+
+ '<div style="margin-top:6px"><button class="tag chip '+(FS.fav?'on':'')+'" id="euf">★ Favoriten ('+FV.length+')</button><button class="tag chip" onclick="skEU.near()">'+window.skUiIcon("pin")+' In der Nähe</button><button class="tag chip" onclick="skEU.eu()">'+window.skUiIcon("globe")+' Ganz Europa</button></div><div id="euN"></div>'+
  '<div class="s" id="euS" style="margin-top:8px"></div><div class="s" style="margin-top:4px">Pisten-km-Filter gilt nur für Gebiete, deren Pisten schon geladen wurden. ● groß ● mittel ● klein ● unbekannt</div>'+
- '<button class="btn o sm" onclick="skEU.visible()">Sichtbare Länder laden</button><button class="btn o sm" onclick="skEU.all()">Alles laden + Europa-Karte offline sichern (WLAN empfohlen)</button></div><div id="eumh"></div>'}
+ '<button class="btn o sm" onclick="skEU.visible()">Sichtbare Länder laden</button><button class="btn o sm" onclick="skEU.all()">Alle Skigebietsdaten laden (WLAN empfohlen)</button></div><div id="eumh"></div>'}
 function ensure(){if(EM)return;box=document.createElement('div');box.id='eum';box.style.cssText='height:max(56vh,340px);border-radius:18px;overflow:hidden;margin:10px 0;background:#1a2026;position:relative;z-index:0';$('#hold').appendChild(box);
  rn=L.canvas({padding:.4});EM=L.map(box,{preferCanvas:true,minZoom:3,maxZoom:17}).setView([49,12],4);skTL(EM);lay=L.layerGroup().addTo(EM);EM.on('moveend',()=>{clearTimeout(tm);tm=setTimeout(onMove,150)})}
 window.skEUpark=()=>{if(box)$('#hold').appendChild(box)};
@@ -716,7 +716,7 @@ window.skEUshow=()=>{const s=$('#euslot');if(!s)return;if(typeof L==='undefined'
 /* --- Start: erst Cache (sofort), dann Aktualisierung im Hintergrund --- */
 (async()=>{for(const c of CT){const d=await kvg('cc:'+c[0]);if(d&&d.a){CO[c[0]]={t:d.t};setC(c[0],d.a)}}upd();draw();
  if(!navigator.onLine)return;
- const go=()=>{if(WIFI&&!SAVE){CT.forEach(c=>enq(c[0]));if(!ls('st_pf'))pfTiles()}else CT.forEach(c=>{if(CO[c[0]]&&CO[c[0]].t)enq(c[0])})};
+ const go=()=>{if(WIFI&&!SAVE){CT.forEach(c=>enq(c[0]))}else CT.forEach(c=>{if(CO[c[0]]&&CO[c[0]].t)enq(c[0])})};
  setTimeout(()=>{if(typeof S!=='undefined'&&S)return;(window.requestIdleCallback||(f=>f()))(go)},20000)})();
 })();
 </script>
@@ -775,7 +775,7 @@ const icon=cv.toDataURL('image/png');
 const lk=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
 lk('apple-touch-icon',icon);
 try{lk('manifest',URL.createObjectURL(new Blob([JSON.stringify({name:'SkiTrack',short_name:'SkiTrack',start_url:location.href.split('#')[0],display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#000000',icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any'}]})],{type:'application/manifest+json'})))}catch(e){}
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Service Worker wird weiter unten mit Versionsprüfung registriert.
 
 // Daten nur lokal: Speicher als "persistent" anfordern, damit der Browser ihn nicht automatisch löscht
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -809,4 +809,70 @@ addEventListener('appinstalled',()=>hide(false));
 addEventListener('load',()=>setTimeout(()=>{if(!dp&&(ios||/android|mobile/i.test(navigator.userAgent)))show()},1500));
 })();
 </script>
+
+<!-- SkiTrack cloud account, update manager and resort-data warm cache -->
+<style>
+#sk-update{position:fixed;z-index:90;top:calc(env(safe-area-inset-top,0px) + 8px);left:12px;right:58px;display:none;background:#17384b;color:#fff;border:1px solid #4386a5;border-radius:14px;padding:11px 14px;box-shadow:0 6px 24px #0008;font-size:13px}
+#sk-update button{float:right;border:0;border-radius:9px;padding:7px 10px;background:#7fd8ff;color:#001018;font-weight:800}
+#lg .sk-auth-note{font-size:12px;color:var(--m);line-height:1.45;margin:8px 0}
+#lg .sk-auth-input{width:100%;background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:13px;margin:6px 0;font:15px inherit}
+.sk-inline-icon{width:15px;height:15px;vertical-align:-3px;display:inline-block}
+</style>
+<div id="sk-update" role="status">Eine neue SkiTrack-Version ist verfügbar. <button id="sk-update-now">Aktualisieren</button></div>
+<script>
+(()=>{
+ 'use strict';
+ const APP_VERSION='3.0.0', UPDATE_URL=new URL('version.json',location.href).href;
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const icon=(name)=>{const paths={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',cloud:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 11a3.5 3.5 0 0 1-1 7Z"/>',globe2:'<circle cx="12" cy="12" r="9"/>'};return '<svg class="sk-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.globe2)+'</svg>'};
+ window.skUiIcon=icon;
+ const get=(k,d='')=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+ // Email account: Supabase magic-link authentication. Credentials are project-specific and remain in this browser.
+ const localAccount=window.skAcc; window.skLocalAcc=localAccount; let sb=null, sbReady=false, authUser=null, syncTimer=0;
+ const cfg=()=>({url:get('sk_sb_url').trim().replace(/\/$/,''),key:get('sk_sb_key').trim()});
+ async function loadSdk(){if(window.supabase)return true;return new Promise(resolve=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=()=>resolve(!!window.supabase);sc.onerror=()=>resolve(false);document.head.appendChild(sc)})}
+ async function initSb(){const c=cfg();if(!c.url||!c.key)return false;if(!await loadSdk())throw Error('Supabase-Bibliothek konnte nicht geladen werden.');if(!sb||sb.supabaseUrl!==c.url)sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});sbReady=true;const {data}=await sb.auth.getSession();authUser=data.session?.user||null;sb.auth.onAuthStateChange((_e,session)=>{authUser=session?.user||null;if(authUser)setTimeout(syncCloud,700);paintAccountButton()});return true}
+ function snapshot(){const o={};['st_hist','st_set','st_live','st_fav'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o}
+ function restore(o){if(!o||typeof o!=='object')return;['st_hist','st_set','st_live','st_fav'].forEach(k=>{if(o[k]!==undefined)put(k,JSON.stringify(o[k]))})}
+ async function syncCloud(){if(!sb||!authUser)return;try{const local=snapshot();const {data,error}=await sb.from('ski_profiles').select('data,updated_at').eq('user_id',authUser.id).maybeSingle();if(error)throw error;
+   if(data?.data){const remote=data.data;
+     // Cloud-only days are restored on a new device; otherwise merge both histories and favorites.
+     const localHasData=Object.keys(local).length>0;
+     if(!localHasData){Object.assign(local,remote)}else{
+       const rh=Array.isArray(remote.st_hist)?remote.st_hist:[],lh=Array.isArray(local.st_hist)?local.st_hist:[];
+       const m=new Map();[...rh,...lh].forEach(x=>m.set(String(x.id??x.date??JSON.stringify(x).slice(0,80)),x));if(rh.length||lh.length)local.st_hist=[...m.values()].slice(-500);
+       const rf=Array.isArray(remote.st_fav)?remote.st_fav:[],lf=Array.isArray(local.st_fav)?local.st_fav:[];if(rf.length||lf.length)local.st_fav=[...new Set([...rf,...lf])];
+       if(local.st_set===undefined&&remote.st_set!==undefined)local.st_set=remote.st_set;
+       if(local.st_live===undefined&&remote.st_live!==undefined)local.st_live=remote.st_live;
+     }
+     restore(local);
+   }
+   const {error:upErr}=await sb.from('ski_profiles').upsert({user_id:authUser.id,data:local,updated_at:new Date().toISOString()},{onConflict:'user_id'});if(upErr)throw upErr;
+   const el=document.getElementById('sk-cloud-state');if(el)el.textContent='Cloud-Synchronisierung aktiv · '+new Date().toLocaleTimeString();
+  }catch(e){const el=document.getElementById('sk-cloud-state');if(el)el.textContent='Synchronisierung nicht möglich: '+(e.message||e);}}
+ function accountHtml(){const c=cfg();return `<h2 style="margin-top:0">${icon('mail')} Email-Konto</h2>${authUser?`<div class="card"><b>Verbunden</b><div class="s" style="margin-top:5px">${esc(authUser.email||'Email-Konto')}</div><div class="s" id="sk-cloud-state" style="margin-top:6px">Cloud-Synchronisierung wird vorbereitet …</div><button class="btn o" id="sk-sync-now">Jetzt synchronisieren</button><button class="btn r" id="sk-signout">Abmelden</button></div>`:`<div class="sk-auth-note">Verbinde SkiTrack mit deiner Email-Adresse. Du bekommst einen sicheren Anmeldelink per Email. Deine Skitage können danach über dein Supabase-Konto zwischen Geräten synchronisiert werden.</div><input class="sk-auth-input" id="sk-email" type="email" autocomplete="email" placeholder="deine@email.at"><button class="btn" id="sk-send-link">Anmeldelink senden</button><div class="sk-auth-note" id="sk-auth-msg">${c.url&&c.key?'Bereit zum Verbinden.':'Zuerst einmalig Supabase-Projekt und Schlüssel in der Einrichtung hinterlegen (siehe Anleitung).'}</div>`}
+ <details style="margin-top:12px"><summary class="s">Email-Verbindung einrichten</summary><div class="sk-auth-note">Diese zwei Werte erhältst du in deinem Supabase-Projekt unter Project Settings → API.</div><input class="sk-auth-input" id="sk-sb-url" placeholder="https://deinprojekt.supabase.co" value="${esc(c.url)}"><input class="sk-auth-input" id="sk-sb-key" placeholder="Supabase anon / publishable key" value="${esc(c.key)}"><button class="btn o" id="sk-save-config">Verbindung speichern</button></details><button class="btn o" id="sk-local-account" style="margin-top:8px">Lokales Geräteprofil verwalten</button>`}
+ function paintAccountButton(){const b=document.getElementById('ab');if(!b)return;if(authUser){b.textContent=(authUser.email||'@').charAt(0).toUpperCase();b.classList.add('on')}else if(window.SK_USER){b.textContent=(window.SK_NAME||'S').charAt(0).toUpperCase()}else{b.innerHTML=icon('mail');b.classList.remove('on')}}
+ function openAccount(){const lg=document.getElementById('lg');if(!lg)return;lg.style.display='flex';const draw=()=>{lg.innerHTML='<div class="lc">'+accountHtml()+'<button class="btn o" id="sk-auth-close">Schließen</button></div>';wire()};
+  function wire(){const close=document.getElementById('sk-auth-close');if(close)close.onclick=()=>lg.style.display='none';const save=document.getElementById('sk-save-config');if(save)save.onclick=async()=>{const u=document.getElementById('sk-sb-url').value.trim(),k=document.getElementById('sk-sb-key').value.trim(),m=document.getElementById('sk-auth-msg');if(!/^https:\/\//.test(u)||!k){m.textContent='Bitte eine gültige HTTPS-Projekt-URL und den öffentlichen anon/publishable Key eingeben.';return}put('sk_sb_url',u);put('sk_sb_key',k);try{await initSb();m.textContent='Verbindung gespeichert. Du kannst jetzt deine Email-Adresse eingeben.';draw()}catch(e){m.textContent=e.message}};
+   const send=document.getElementById('sk-send-link');if(send)send.onclick=async()=>{const email=document.getElementById('sk-email').value.trim(),m=document.getElementById('sk-auth-msg');if(!email||!email.includes('@')){m.textContent='Bitte eine gültige Email-Adresse eingeben.';return}try{await initSb();if(!sb)throw Error('Bitte zuerst die Supabase-Verbindung einrichten.');const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;m.textContent='Anmeldelink wurde angefordert. Öffne die Email und tippe auf den Link. Danach kehrst du zu SkiTrack zurück.'}catch(e){m.textContent=e.message||'Email konnte nicht gesendet werden.'}};
+   const localBtn=document.getElementById('sk-local-account');if(localBtn)localBtn.onclick=()=>{lg.style.display='none';if(localAccount)localAccount()};const sync=document.getElementById('sk-sync-now');if(sync)sync.onclick=()=>syncCloud();const out=document.getElementById('sk-signout');if(out)out.onclick=async()=>{await sb.auth.signOut();authUser=null;draw();paintAccountButton()}}
+  draw();}
+ window.skAcc=openAccount;paintAccountButton();
+ // Keep cloud copy up to date after local changes; also sync when returning to the app.
+ initSb().then(()=>{if(authUser)syncCloud()}).catch(()=>{});window.addEventListener('online',()=>{if(authUser)syncCloud()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authUser)syncCloud()});
+ setInterval(()=>{if(authUser&&navigator.onLine)syncCloud()},120000);
+ // Browser update detection through version.json plus service-worker update lifecycle.
+ const banner=document.getElementById('sk-update'),btn=document.getElementById('sk-update-now');let waitingWorker=null;
+ function showUpdate(){banner.style.display='block'}
+ btn?.addEventListener('click',()=>{if(waitingWorker)waitingWorker.postMessage({type:'SKIP_WAITING'});else location.reload()});
+ async function checkVersion(){try{const r=await fetch(UPDATE_URL+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(j.version&&j.version!==APP_VERSION)showUpdate()}catch(e){}}
+ async function registerWorker(){if(!('serviceWorker'in navigator)||!/^https?:$/.test(location.protocol))return;try{const reg=await navigator.serviceWorker.register('sw.js?v='+APP_VERSION,{updateViaCache:'none'});if(reg.waiting){waitingWorker=reg.waiting;showUpdate()}reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){waitingWorker=w;showUpdate()}})});navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());setInterval(()=>reg.update().catch(()=>{}),90000)}catch(e){}}
+ registerWorker();checkVersion();setInterval(checkVersion,90000);
+ // Warm previously opened resort vector data at startup. These are small OSM feature datasets,
+ // not bulk raster tile downloads; raster tiles are fetched normally when the map is viewed.
+ try{const recent=JSON.parse(get('sk_recent_resorts','[]'));if(recent.length&&navigator.onLine){let idx=0;const warm=async()=>{while(idx<Math.min(recent.length,(navigator.connection&&navigator.connection.saveData?0:(navigator.connection&&navigator.connection.type==='wifi'?5:2)))){const item=recent[idx++];try{const k='st_det2_'+item.key;if(localStorage.getItem(k))continue;const bb=item.bb;if(!bb)continue;const q='('+bb.join(',')+')',qq='[out:json][timeout:35];(way["piste:type"="downhill"]'+q+';way["aerialway"~"^(gondola|cable_car|chair_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|mixed_lift|rope_tow|funicular)$"]'+q+';);out geom tags;';const u='https://overpass-api.de/api/interpreter';const res=await fetch(u,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(qq)});if(!res.ok)continue;const d=await res.json();const arr=(d.elements||[]).filter(e=>e.geometry&&e.tags&&e.tags.area!=='yes').map(e=>({t:{n:e.tags.name||e.tags.ref||'',d:e.tags['piste:difficulty'],a:e.tags.aerialway,p:e.tags['piste:type']},g:e.geometry.map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5)])}));if(arr.length)put(k,JSON.stringify(arr))}catch(e){}}};setTimeout(warm,5000)}}catch(e){}
+})();
+</script>
+
 </body></html>
