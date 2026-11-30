@@ -1,0 +1,802 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>SkiTrack</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark"><meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SkiTrack"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#000;--c:#15171b;--c2:#1f2228;--t:#fff;--m:#8b93a1;--a:#7fd8ff;--r:#ff5d6c;--g:#5be3a0;--y:#ffd166;color-scheme:dark;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.35 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#v{padding:14px 14px 96px;max-width:560px;margin:0 auto;animation:f .3s}@keyframes f{from{opacity:0;transform:translateY(6px)}}
+h1{font-size:26px;margin:6px 2px 12px}h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--m);margin:18px 2px 8px}
+.card{background:var(--c);border-radius:20px;padding:14px;margin-bottom:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{background:var(--c);border-radius:18px;padding:12px}.k b{display:block;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.k span,.s{color:var(--m);font-size:12px}
+.big{font-size:96px;font-weight:800;line-height:1;text-align:center;color:var(--a);font-variant-numeric:tabular-nums}
+.btn{width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;background:var(--a);color:#001018;margin-top:8px}.btn.o{background:var(--c2);color:var(--t)}.btn.r{background:var(--r);color:#fff}
+.tag{display:inline-block;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;background:#26323a;color:var(--a)}.tag.d{background:#3a2e1a;color:var(--y)}
+.st{display:inline-block;padding:6px 16px;border-radius:99px;font-weight:700;background:var(--c2)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(15,16,19,.96);backdrop-filter:blur(14px);padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px);border-top:1px solid #23262c}
+nav button{flex:1;background:none;border:0;color:var(--m);font-size:10px;padding:6px 0;border-radius:12px}nav button i{display:block;font-style:normal}nav button svg{display:block;margin:0 auto 3px}nav button.on{color:var(--a)}
+canvas{width:100%;display:block;border-radius:14px}button.tag{border:0;margin:4px 4px 0 0;font-family:inherit}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #23262c}.row:last-child{border:0}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;z-index:9;padding:16px;overflow:auto;text-align:center}#ov img{max-width:100%;border-radius:16px}
+textarea{width:100%;height:90px;background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:8px;font-size:11px}
+.chip.on{background:var(--a);color:#001018}.mapbox{position:relative;border-radius:22px;overflow:hidden;margin:10px 0;background:#e4edf3}.mapbox canvas{border-radius:0}
+.pill{position:absolute;left:10px;right:10px;top:10px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:99px;padding:9px 18px;display:flex;justify-content:space-between;gap:8px;color:#1b2430;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.pill span{display:block;font-size:9px;letter-spacing:.07em;color:#8795a3;font-weight:700;white-space:nowrap}.pill b{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px}.lg i{font-style:normal;white-space:nowrap}
+[data-theme=light]{--bg:#f2f4f7;--c:#fff;--c2:#e8ecf1;--t:#111;--m:#5b6676;--a:#0b7bd1;--g:#12915f;--y:#b07a00;color-scheme:light}
+[data-theme=light] nav{background:rgba(255,255,255,.96);border-color:#d5dae1}[data-theme=light] .row{border-color:#e1e5ea}[data-theme=light] .tag{background:#dfeaf5;color:#0b5fa8}[data-theme=light] .btn{color:#fff}[data-theme=light] .btn.o{color:#111}[data-theme=light] input,[data-theme=light] textarea{color:#111!important}
+nav{z-index:20}#lm{position:relative;z-index:0;height:max(52vh,340px);border-radius:18px;overflow:hidden;margin:10px 0;background:#1a2026}.sb{display:flex;gap:8px}.sb .btn{flex:1;margin-top:8px}.sm{padding:10px;font-size:13px}
+@media(min-width:760px){#v{max-width:920px}.grid{grid-template-columns:repeat(4,1fr)}#lm{height:max(60vh,480px)}}
+
+#ia{position:fixed;left:0;right:0;bottom:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;animation:f .25s}
+#ia .sh{width:100%;max-width:560px;background:var(--c);border-radius:24px 24px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-shadow:0 -8px 30px rgba(0,0,0,.4);text-align:center}
+#ia img{width:64px;height:64px;border-radius:15px;margin-bottom:8px}#ia h3{margin:0 0 6px;font-size:20px}#ia p{margin:0 0 10px;color:var(--m);font-size:14px}
+#ia .stp{background:var(--c2);border-radius:14px;padding:10px 12px;font-size:14px;text-align:left;margin:8px 0}#ia svg{vertical-align:-4px}
+#lg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#lg .lc{width:100%;max-width:380px;background:var(--c);border-radius:24px;padding:20px;margin:auto}
+#lg input{width:100%;background:var(--c2);color:var(--t);border:0;border-radius:14px;padding:15px;font-size:17px;margin-top:10px;font-family:inherit;outline:0}
+#ab{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:15;width:38px;height:38px;border-radius:50%;border:0;background:var(--c2);color:var(--t);display:flex;align-items:center;justify-content:center;font:800 16px inherit;padding:0}#ab.on{background:var(--a);color:#001018}
+</style><link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" media="print" onload="this.media='all'"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script></head><body>
+<div id="v"></div><div id="ov" onclick="this.style.display='none'"></div>
+<nav id="nav"></nav><div id="hold" style="display:none"><div id="lm"></div></div>
+<button id="ab" aria-label="Account" onclick="skAcc()"></button><div id="lg"></div>
+<script>
+/* Sprachen: Quelltexte sind Deutsch; weitere Sprachen = weitere Wörterbücher (DE|EN-Zeilen) */
+(()=>{
+const D=`Karte|Map
+Gebiete|Areas
+Profil|Profile
+Optionen|Settings
+Einstellungen|Settings
+Statistiken|Statistics
+Hallo, Skifahrer|Hello, skier
+Dein Skigebiet (per Standort erkannt)|Your ski area (detected by location)
+Standort erlauben|Allow location
+Tag läuft|Day in progress
+Skitag beenden|End ski day
+Skitag starten (GPS)|Start ski day (GPS)
+Demo-Skitag simulieren|Simulate demo ski day
+Skitag gespeichert|Ski day saved
+Pisten-km|Piste km
+Deine Pisten-km|Your piste km
+Lift-km|Lift km
+km gesamt|km total
+Abfahrten|Runs
+Abfahrt|Run
+Abf.|runs
+Hm bergab|m descent
+Hm gesamt|m total
+Hm|m
+bergauf|ascent
+bergab|descent
+gefahren|covered
+Letzter Skitag|Last ski day
+Letzter Tag|Last day
+Aktueller Tag|Current day
+DEMO-Daten|DEMO data
+Gefühlt|Feels like
+Schnee Berg|Mountain snow
+Neuschnee 24 h|Fresh snow 24 h
+Niederschlag|Precipitation
+Sicht · UV|Visibility · UV
+Schneehöhe Tal, Pistenzustand & Vorhersage-Verlauf:|Valley snow depth, piste conditions & forecast trend:
+noch ohne Datenquelle (Demo)|no data source yet (demo)
+Leicht bewölkt|Partly cloudy
+Meine Position|My position
+Gebiet|Area
+Straße|Road
+Satellit|Satellite
+Pisten|Pistes
+Lifte|Lifts
+▪ ▪ ▪ Lifte|▪ ▪ ▪ Lifts
+Fortsetzen|Resume
+Pausieren|Pause
+Beenden|End
+Pausiert|Paused
+Bereit|Ready
+warte …|waiting …
+Seehöhe|Altitude
+Dauer Aktivität|Active time
+Aufzeichnung zurücksetzen|Reset recording
+Aktuelle Aufzeichnung zurücksetzen|Reset current recording
+Tracking starten|Start tracking
+Aus = keine GPS-Aufzeichnung möglich (Demo bleibt)|Off = no GPS recording possible (demo stays)
+Automatische Aufzeichnung|Automatic recording
+Startet beim Öffnen der App automatisch|Starts automatically when the app opens
+Automatische Pausenerkennung|Automatic pause detection
+Erkennt Stillstand & Lift|Detects standstill & lift
+An|On
+Aus|Off
+Anzeige|Display
+Design|Theme
+Dunkel|Dark
+Hell|Light
+Einheiten|Units
+Kartenansicht|Map style
+Standard-Zoom der Karte|Default map zoom
+Weit|Far
+Nah|Close
+Daten & Datenschutz|Data & privacy
+Daten|Data
+gespeicherte Skitage (automatisch beim Beenden)|saved ski days (saved automatically on ending)
+Löschen|Delete
+Alle Daten exportieren (JSON)|Export all data (JSON)
+Tracking-Daten exportieren (JSON)|Export tracking data (JSON)
+Text markieren & kopieren (Datei-Downloads sind in dieser Ansicht gesperrt).|Select & copy the text (file downloads are blocked in this view).
+Markieren & kopieren (in Zwischenablage kopiert, falls erlaubt).|Select & copy (copied to clipboard if allowed).
+Gesamte Statistik zurücksetzen|Reset all statistics
+Allgemein|General
+Benachrichtigungen|Notifications
+Hinweis beim Speichern eines Skitags (nicht überall verfügbar)|Notice when a ski day is saved (not available everywhere)
+Sprache|Language
+Einstellungen zurücksetzen|Reset settings
+Konto & Daten löschen|Delete account & data
+Konto|Account
+Skigebiete|Ski areas
+Skigebiet wählen · echte Pisten & Lifte aus OpenStreetMap|Choose a ski area · real pistes & lifts from OpenStreetMap
+Anderes Skigebiet|Other ski area
+Skigebiet suchen …|Search ski area …
+Suchen|Search
+Pisten & Lifte laden|Load pistes & lifts
+Rund um meine Position laden|Load around my position
+Erneut versuchen|Try again
+Noch kein Skigebiet geladen.|No ski area loaded yet.
+Wähle eins im Tab „Gebiete“.|Pick one in the “Areas” tab.
+Deine Strecken|Your tracks
+Österreich|Austria
+Tippe auf einen Punkt oder ein Skigebiet – danach siehst du Pisten & Lifte im Tab Karte.|Tap a dot or a ski area – then you'll see pistes & lifts in the Map tab.
+Skigebiete (Auswahl, nicht vollständig, Positionen gerundet) · Landesgrenze vereinfacht.|ski areas (selection, incomplete, positions rounded) · simplified national border.
+Jede Abfahrt hat eine eigene Farbe · Lifte gestrichelt grau · Punkt = aktuelle Position · Höhen aus den Messdaten.|Each run has its own color · lifts dashed gray · dot = current position · altitudes from measured data.
+Skigebiet in deiner Nähe|Ski area near you
+Kein Skigebiet in der Nähe|No ski area nearby
+Skigebiet erkannt:|Ski area detected:
+sehr leicht|very easy
+leicht|easy
+mittel|intermediate
+schwer|difficult
+Deine Skitage|Your ski days
+Offen/geschlossen und Wartezeiten stehen nicht in OSM. Tippe unten auf einen Eintrag, um ihn zu markieren.|Open/closed status and wait times aren't in OSM. Tap an entry below to highlight it.
+ZEIT|TIME
+ABFAHRTEN|RUNS
+Lift (ohne Namen)|Lift (unnamed)
+Piste (ohne Namen)|Piste (unnamed)
+Keine Lifte gefunden.|No lifts found.
+Aktivste Stunde|Busiest hour
+Ø Abfahrtsdauer|Ø run duration
+Längste Abfahrt|Longest run
+Längste Distanz|Longest distance
+km/h Max|km/h max
+Geschwindigkeit|Speed
+Höhenverlauf|Altitude profile
+Distanz|Distance
+Höhenmeter|Vertical
+Zusammenfassung als Bild teilen|Share summary as image
+Noch kein Skitag. Starte die Aufnahme oder den Demo-Tag.|No ski day yet. Start recording or the demo day.
+Rekorde-Ranking|Records
+Höchstgeschw.|Top speed
+Max-Tempo|Top speed
+Meiste Abfahrten|Most runs
+Meiste Höhenmeter|Most vertical
+Jahresstatistik|Yearly stats
+Skitage|Ski days
+Tage|days
+Noch keine gespeicherten Tage.|No saved days yet.
+Noch keine Daten|No data yet
+Vergleich letzte zwei Tage|Comparison of last two days
+Bestenliste|Leaderboard
+Freunde-Ranking braucht ein Server-Backend (Demo-Werte).|Friends ranking needs a server backend (demo values).
+Alle Daten liegen nur lokal in deinem Browser (offline nutzbar). Cloud-Sync ist nicht aktiv.|All data is stored only locally in your browser (usable offline). Cloud sync is not active.
+Bild lange drücken zum Speichern/Teilen · Tippen zum Schließen|Long-press the image to save/share · tap to close
+Standort wird ermittelt …|Locating …
+Standort nicht verfügbar:|Location unavailable:
+Standortzugriff verweigert (Browser-/iOS-Einstellungen prüfen)|Location access denied (check browser/iOS settings)
+Kein GPS in diesem Browser.|No GPS in this browser.
+Kein GPS verfügbar. Nutze den Demo-Modus.|No GPS available. Use demo mode.
+Kein GPS verfügbar.|No GPS available.
+Kein Standort verfügbar.|No location available.
+GPS ist in den Einstellungen deaktiviert.|GPS is disabled in settings.
+Speicher voll – Tag nicht gesichert.|Storage full – day not saved.
+Benachrichtigungen werden von diesem Browser nicht unterstützt.|Notifications are not supported by this browser.
+Lade Pisten & Lifte aus OpenStreetMap …|Loading pistes & lifts from OpenStreetMap …
+Lade Pisten rund um deinen Standort …|Loading pistes around your location …
+Keine Pisten oder Lifte in OpenStreetMap gefunden.|No pistes or lifts found in OpenStreetMap.
+Ort nicht gefunden.|Place not found.
+Suche nicht möglich. Das klappt nur mit Internet.|Search not possible. This only works with internet.
+Laden nicht möglich. Das klappt nur mit Internet, z. B. in der heruntergeladenen Version|Loading not possible. This only works with internet, e.g. in the downloaded version
+Erst ein Skigebiet laden.|Load a ski area first.
+Starte einen Skitag, um Strecken zu sehen.|Start a ski day to see tracks.
+Fehler:|Error:
+keine Antwort|no response
+Offline: Kartenkacheln können nicht geladen werden.|Offline: map tiles can't be loaded.
+Karte nicht verfügbar: Leaflet konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.|Map unavailable: Leaflet could not be loaded. Check your internet connection and reload.
+Aktuelle Aufzeichnung wirklich zurücksetzen?|Really reset the current recording?
+Alle Einstellungen zurücksetzen?|Reset all settings?
+Diesen Skitag löschen?|Delete this ski day?
+ALLE gespeicherten Skitage und Statistiken unwiderruflich löschen?|Permanently delete ALL saved ski days and statistics?
+SkiTrack installieren|Install SkiTrack
+Zum Startbildschirm hinzufügen – läuft wie eine App, auch offline. Alle Daten bleiben nur lokal auf deinem Gerät.|Add to home screen – runs like an app, even offline. All data stays only on your device.
+Zum Startbildschirm hinzufügen|Add to home screen
+Später|Later
+1. Tippe unten in Safari auf|1. In Safari, tap
+Teilen|Share
+2. Wähle|2. Choose
+„Zum Home-Bildschirm“|“Add to Home Screen”
+3. Tippe auf|3. Tap
+„Hinzufügen“|“Add”
+Öffne das Browser-Menü (⋮) und wähle|Open the browser menu (⋮) and choose
+„Zum Startbildschirm hinzufügen“|“Add to home screen”
+bzw.|or
+„App installieren“|“Install app”
+Melde dich an|Log in
+Neues Konto erstellen|Create new account
+Konto & Daten bleiben nur auf diesem Gerät.|Account & data stay only on this device.
+Benutzername|Username
+Passwort wiederholen|Repeat password
+Passwort vergessen?|Forgot password?
+Passwort|Password
+Anmelden|Log in
+Konto erstellen|Create account
+Ich habe schon ein Konto|I already have an account
+Angemeldet als|Logged in as
+Abmelden|Log out
+Schließen|Close
+Benutzername: mindestens 2 Zeichen.|Username: at least 2 characters.
+Bitte Passwort eingeben.|Please enter a password.
+Benutzername oder Passwort falsch.|Username or password incorrect.
+Diesen Benutzernamen gibt es schon.|This username already exists.
+Passwort: mindestens 6 Zeichen.|Password: at least 6 characters.
+Die Passwörter stimmen nicht überein.|The passwords don't match.
+Gib oben deinen Benutzernamen ein.|Enter your username above.
+Konto gelöscht. Du kannst ein neues erstellen.|Account deleted. You can create a new one.
+Die Aufzeichnung läuft noch. Trotzdem fortfahren?|Recording is still running. Continue anyway?
+Ein Passwort kann nicht wiederhergestellt werden. Das Konto samt ALLEN Daten wird gelöscht und du kannst ein neues erstellen. Fortfahren?|A password can't be recovered. The account and ALL its data will be deleted and you can create a new one. Continue?
+Konto und ALLE Daten auf diesem Gerät unwiderruflich löschen?|Permanently delete the account and ALL data on this device?`;
+const MAP={};D.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)MAP[l.slice(0,i).trim()]=l.slice(i+1).trim()});
+const RX=new RegExp('(^|[^\\p{L}])('+Object.keys(MAP).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}])','gu');
+let L=null;try{L=localStorage.getItem('sk_lang')}catch(e){}
+if(L!=='de'&&L!=='en')L=/^de/i.test(navigator.language||'de')?'de':'en';
+window.SK_LANG=L;document.documentElement.lang=L;
+window.skT=s=>window.SK_LANG==='de'||typeof s!=='string'?s:s.replace(RX,(m,p,k)=>p+(MAP[k]||k));
+const skip=n=>!n||/^(TEXTAREA|SCRIPT|STYLE)$/.test(n.nodeName);
+function tn(n){const d=n.data;if(!d||n.__t===d||skip(n.parentNode))return;const o=window.skT(d);if(o!==d)n.data=o;n.__t=n.data}
+function walk(n){if(n.nodeType===3)return tn(n);if(n.nodeType!==1||skip(n))return;
+ [n,...n.querySelectorAll('[placeholder]')].forEach(e=>{if(e.placeholder){const p=window.skT(e.placeholder);if(p!==e.placeholder)e.placeholder=p}});
+ const w=document.createTreeWalker(n,4);let x;while(x=w.nextNode())tn(x)}
+new MutationObserver(ms=>{if(window.SK_LANG==='de')return;ms.forEach(m=>m.type==='characterData'?tn(m.target):m.addedNodes.forEach(walk))}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+addEventListener('DOMContentLoaded',()=>{if(window.SK_LANG!=='de')walk(document.body)});
+const A=window.alert.bind(window),C=window.confirm.bind(window);window.alert=m=>A(window.skT(m));window.confirm=m=>C(window.skT(m));
+window.skSetLang=l=>{window.SK_LANG=l;try{localStorage.setItem('sk_lang',l)}catch(e){}document.documentElement.lang=l;try{render()}catch(e){}if(window.skRedraw)window.skRedraw();if(l!=='de')walk(document.body)};
+})();
+</script>
+<script>
+/* Lokale Benutzerkonten (optional): Anmeldung nur per Tipp auf das Konto-Symbol. Ohne Konto = Gastmodus. */
+(()=>{
+const gi=Storage.prototype.getItem,si=Storage.prototype.setItem,ri=Storage.prototype.removeItem;
+const raw=k=>{try{return gi.call(localStorage,k)}catch(e){return null}},rawset=(k,v)=>{try{si.call(localStorage,k,v)}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let users={};try{users=JSON.parse(raw('sk_users'))||{}}catch(e){}
+const save=()=>rawset('sk_users',JSON.stringify(users));
+let cur=raw('sk_cur');if(cur&&!users[cur])cur=null;
+window.SK_USER=cur;window.SK_NAME=cur?users[cur].n:'';
+if(cur){const P='u:'+cur+':',pk=k=>typeof k==='string'&&k.startsWith('st_')?P+k:k;
+ Storage.prototype.getItem=function(k){return gi.call(this,pk(k))};
+ Storage.prototype.setItem=function(k,v){if(window.SK_DEAD&&pk(k)!==k)return;return si.call(this,pk(k),v)};
+ Storage.prototype.removeItem=function(k){return ri.call(this,pk(k))}}
+const enc=new TextEncoder(),hx=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hash(pw,salt){
+ if(window.crypto&&crypto.subtle){const k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);return hx(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode(salt),iterations:120000},k,256))}
+ let h=5381;for(const c of salt+pw)h=((h<<5)+h+c.charCodeAt(0))|0;return'f'+h}
+const idbDel=key=>new Promise(r=>{try{const q=indexedDB.open('skitrack',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>{const d=q.result,t=d.transaction('kv','readwrite'),s=t.objectStore('kv');['st_hist','st_set','st_live'].forEach(k=>s.delete(key+':'+k));t.oncomplete=()=>{d.close();r()};t.onerror=t.onabort=()=>r()};q.onerror=()=>r()}catch(e){r()}});
+async function wipe(key){const del=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('u:'+key+':'))del.push(k)}del.forEach(k=>ri.call(localStorage,k));await idbDel(key)}
+const ab=document.getElementById('ab'),lg=document.getElementById('lg');
+if(cur){ab.className='on';ab.textContent=users[cur].n.charAt(0).toUpperCase()}else ab.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>';
+const sure=()=>!(typeof S!=='undefined'&&S)||confirm('Die Aufzeichnung läuft noch. Trotzdem fortfahren?');
+const close=()=>{lg.style.display='none';window.skRedraw=null};
+let mode='in';
+function sheet(msg){
+ const nb=document.getElementById('ln'),n0=nb?nb.value:'';let h;
+ if(cur)h=`<h2 style="margin:0 0 6px">Konto</h2><p class="s" style="margin:0 0 10px">Angemeldet als <b style="color:var(--t)">${esc(users[cur].n)}</b></p><button class="btn o" id="lo">Abmelden</button><button class="btn r" id="ld">Konto &amp; Daten löschen</button>`;
+ else h=`<h1 style="text-align:center;font-size:30px;margin:0 0 4px">SkiTrack</h1><p class="s" style="text-align:center;margin:0 0 6px">${mode==='in'?'Melde dich an':'Neues Konto erstellen'} – Konto &amp; Daten bleiben nur auf diesem Gerät.</p><input id="ln" placeholder="Benutzername" autocapitalize="none" autocorrect="off" autocomplete="username"><input id="lp" type="password" placeholder="Passwort" autocomplete="${mode==='in'?'current-password':'new-password'}">${mode==='up'?'<input id="lp2" type="password" placeholder="Passwort wiederholen" autocomplete="new-password">':''}<div class="s" id="le" style="color:var(--r);min-height:20px;margin-top:8px">${msg||''}</div><button class="btn" id="lb">${mode==='in'?'Anmelden':'Konto erstellen'}</button><button class="btn o" id="lt">${mode==='in'?'Neues Konto erstellen':'Ich habe schon ein Konto'}</button>${mode==='in'&&Object.keys(users).length?'<div style="text-align:center"><button class="tag d" id="lf" style="margin-top:12px">Passwort vergessen?</button></div>':''}`;
+ lg.innerHTML=`<div class="lc">${h}<div style="margin-top:14px"><span class="s">Sprache:</span> <button class="tag chip ${window.SK_LANG==='de'?'on':''}" data-l="de">Deutsch</button><button class="tag chip ${window.SK_LANG==='en'?'on':''}" data-l="en">English</button></div><button class="btn o" id="lx">Schließen</button></div>`;
+ lg.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>skSetLang(b.dataset.l));document.getElementById('lx').onclick=close;
+ const v=id=>document.getElementById(id).value,err=t=>{document.getElementById('le').textContent=t};
+ if(cur){
+  document.getElementById('lo').onclick=()=>{if(!sure())return;ri.call(localStorage,'sk_cur');location.reload()};
+  document.getElementById('ld').onclick=async()=>{if(!sure()||!confirm('Konto und ALLE Daten auf diesem Gerät unwiderruflich löschen?'))return;window.SK_DEAD=true;const k=cur;delete users[k];save();ri.call(localStorage,'sk_cur');await wipe(k);location.reload()};return}
+ document.getElementById('ln').value=n0;
+ document.getElementById('lt').onclick=()=>{const n=v('ln');mode=mode==='in'?'up':'in';sheet();document.getElementById('ln').value=n};
+ const lf=document.getElementById('lf');if(lf)lf.onclick=async()=>{const key=v('ln').trim().toLowerCase();if(!key||!users[key])return err('Gib oben deinen Benutzernamen ein.');
+  if(!confirm('Ein Passwort kann nicht wiederhergestellt werden. Das Konto samt ALLEN Daten wird gelöscht und du kannst ein neues erstellen. Fortfahren?'))return;
+  delete users[key];save();await wipe(key);mode=Object.keys(users).length?'in':'up';sheet('Konto gelöscht. Du kannst ein neues erstellen.')};
+ document.getElementById('lb').onclick=async()=>{const name=v('ln').trim(),key=name.toLowerCase(),pw=v('lp');
+  if(name.length<2)return err('Benutzername: mindestens 2 Zeichen.');if(!pw)return err('Bitte Passwort eingeben.');
+  if(mode==='in'){const u=users[key];if(!u||await hash(pw,u.s)!==u.h)return err('Benutzername oder Passwort falsch.')}
+  else{if(users[key])return err('Diesen Benutzernamen gibt es schon.');if(pw.length<6)return err('Passwort: mindestens 6 Zeichen.');if(pw!==v('lp2'))return err('Die Passwörter stimmen nicht überein.')}
+  if(!sure())return;
+  if(mode==='up'){const first=!Object.keys(users).length,salt=hx(crypto.getRandomValues(new Uint8Array(16)));users[key]={n:name,s:salt,h:await hash(pw,salt)};save();
+   if(first){const mv=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('st_'))mv.push(k)}mv.forEach(k=>{rawset('u:'+key+':'+k,raw(k));ri.call(localStorage,k)});await idbDel('_guest')}}
+  rawset('sk_cur',key);location.reload()};
+ document.getElementById('lp'+(mode==='up'?'2':'')).addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('lb').click()})}
+window.skAcc=()=>{window.skRedraw=()=>sheet();lg.style.display='flex';sheet()};
+lg.onclick=e=>{if(e.target===lg)close()};
+})();
+</script>
+<script>
+const SD={th:'dark',gps:true,auto:false,ap:true,imp:false,map:'topo',zoom:14,notif:false,keep:true};
+let ST={...SD,...(function(){try{return JSON.parse(localStorage.getItem('st_set'))||{}}catch(e){return {}}})()};
+const applyTh=()=>{document.documentElement.dataset.theme=ST.th};applyTh();
+const U=()=>ST.imp?{s:'mph',sf:.621371,a:'ft',af:3.28084,d:'mi',df:.621371}:{s:'km/h',sf:1,a:'m',af:1,d:'km',df:1};
+const $=s=>document.querySelector(s),LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let tab='home',pts=[],hist=LS('st_hist')||[],S=null,watch=null,simT=null,wl=null,cur='rest',pend=[],rc=0,acc=null,W={t:-4,f:-9,w:18,wd:'NW',sd:142,sv:68,n24:12,pp:30,vis:8,uv:3,live:false,cond:'Leicht bewölkt'};
+const R=6371000,rad=Math.PI/180,pal=['#7fd8ff','#5be3a0','#ffd166','#ff8fa3','#b69cff','#ff9f43','#4dd0e1','#c5e063'];
+const IC={pin:'<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',fit:'<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',play:'<path d="M7 4l13 8-13 8z"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="6" y="6" width="12" height="12" rx="1"/>',snow:'<path d="M12 2v20M4 7l16 10M4 17L20 7"/>',trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',mtn:'<path d="M3 20l6-11 4 6 3-4 5 9z"/>'};
+const ico=(n,z=18)=>`<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px;margin-right:6px">${IC[n]}</svg>`;
+const f1=(n,d=1)=>(isFinite(n)?n:0).toFixed(d),hm=s=>{s=Math.max(0,s|0);return Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')},ds=d=>new Date(d).toLocaleDateString((window.SK_LANG==='en'?'en-GB':'de-DE'),{day:'2-digit',month:'short',year:'numeric'});
+const hav=(a,b)=>{const x=Math.sin((b.lat-a.lat)*rad/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin((b.lon-a.lon)*rad/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const AREAS=[['Kitzbühel',47.447,12.392],['Zermatt',46.02,7.75],['St. Anton',47.13,10.27],['Ischgl',47.01,10.29],['Garmisch-Partenkirchen',47.42,10.98],['Sölden',46.97,11.01],['Chamonix',45.92,6.87],['Planai · Schladming',47.37,13.72],['Riesneralm',47.28,14.04],['Tauplitz',47.60,13.98],['Obertauern',47.25,13.56],['Kreischberg',47.12,14.07]];
+const area=p=>{if(!p)return'–';let b=null,bd=15000;AREAS.forEach(a=>{const d=hav(p,{lat:a[1],lon:a[2]});if(d<bd){bd=d;b=a[0]}});return b||'Unbekannt'};
+
+/* ---------- Tracking-Engine ---------- */
+function addFix(f){
+ if(f.acc>40||(S&&S.paused))return;const p=pts[pts.length-1];
+ if(p){const dt=(f.t-p.t)/1000;if(dt<1)return;if(hav(p,f)<2&&dt<10){f.lat=p.lat;f.lon=p.lon}
+  f.alt=p.alt+.35*(f.alt-p.alt);f.d=dt>45?0:hav(p,f);f.spd=(f.spd!=null&&f.spd>=0)?f.spd:f.d/dt}else{f.d=0;f.spd=f.spd||0}
+ const ref=pts[Math.max(0,pts.length-6)];let vz=0;if(ref){const dt=(f.t-ref.t)/1000;vz=dt>0?(f.alt-ref.alt)/dt:0}
+ let raw=f.spd<.8?(ST.ap?'rest':cur):(vz<-.5&&f.spd>2.5)?'down':(vz>.35&&f.spd<12)?'lift':cur;
+ pend.push(raw);if(pend.length>3)pend.shift();
+ if(pend.length===3&&pend.every(x=>x===pend[0])&&pend[0]!==cur){cur=pend[0];if(cur==='down')rc++}
+ f.st=cur;f.rid=rc;pts.push(f);
+ if(S)saveLive();
+}
+function calc(P){
+ const o={n:0,nl:0,avgv:0,avgdown:0,vmaxk:0,longest:0,avgLen:0,avgDur:0,act:0,peak:'–',dist:0,down:0,asc:0,desc:0,vmax:0,runT:0,pause:0,hi:-1e9,lo:1e9,runs:[],lifts:[],hours:{},tot:0};
+ if(!P.length)return o;o.tot=(P[P.length-1].t-P[0].t)/1000;let g={st:P[0].st,d:0,dz:0,v:0};
+ const fin=g=>{if(g.st==='down'&&g.d>=150&&-g.dz>=25)o.runs.push(g);if(g.st==='lift'&&g.dz>=30)o.lifts.push(g)};
+ P.forEach((p,i)=>{o.hi=Math.max(o.hi,p.alt);o.lo=Math.min(o.lo,p.alt);if(!i)return;
+  const q=P[i-1],dt=(p.t-q.t)/1000,dz=p.alt-q.alt;o.dist+=p.d;
+  if(p.st!==g.st){fin(g);g={st:p.st,d:0,dz:0,v:0}}g.d+=p.d;g.dz+=dz;g.v=Math.max(g.v,p.spd);
+  if(p.st==='down'){o.down+=p.d;o.desc+=Math.max(0,-dz);o.runT+=dt;o.vmax=Math.max(o.vmax,p.spd);const h=new Date(p.t).getHours();o.hours[h]=(o.hours[h]||0)+dt}
+  else if(p.st==='lift')o.asc+=Math.max(0,dz);else o.pause+=dt});
+ fin(g);const act=Math.max(1,o.tot-o.pause);
+ o.n=o.runs.length;o.nl=o.lifts.length;o.avgv=o.dist/act*3.6;o.avgdown=o.runT?o.down/o.runT*3.6:0;o.vmaxk=o.vmax*3.6;
+ o.longest=Math.max(0,...o.runs.map(r=>r.d));o.avgLen=o.n?o.runs.reduce((s,r)=>s+r.d,0)/o.n:0;o.avgDur=o.n?o.runT/o.n:0;o.act=act;
+ const hs=Object.entries(o.hours).sort((a,b)=>b[1]-a[1])[0];o.peak=hs?hs[0]+':00–'+(+hs[0]+1)+':00':'–';return o}
+
+/* ---------- Start / Stop ---------- */
+async function start(demo){
+ if(S)return;if(!demo&&!ST.gps){alert('GPS ist in den Einstellungen deaktiviert.');return}pts=[];cur='rest';pend=[];rc=0;S={t0:Date.now(),demo:!!demo,gps:!demo};if(!demo)skKeep(1);
+ try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
+ if(demo){const c0=FR[curR],g=mkSim(c0.c[0]+.006,c0.c[1]);simT=setInterval(()=>addFix(g()),120)}
+ else if(navigator.geolocation){watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;acc=c.accuracy;addFix({t:p.timestamp,lat:c.latitude,lon:c.longitude,alt:c.altitude!=null?c.altitude:(pts.length?pts[pts.length-1].alt:0),spd:c.speed,acc:c.accuracy})},e=>{acc='Fehler: '+(e.code==1?'Standortzugriff verweigert (Browser-/iOS-Einstellungen prüfen)':e.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+ else alert('Kein GPS verfügbar. Nutze den Demo-Modus.');
+ tab='track';render()}
+function stop(){
+ if(!S)return;skKeep(0);clearInterval(simT);if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;try{wl&&wl.release()}catch(e){}
+ if(pts.length>8){const c=calc(pts),n=Math.max(1,Math.floor(pts.length/120));
+  const rec={id:Date.now(),date:pts[0].t,area:area(pts[0]),demo:S.demo,dist:c.dist/1000,asc:c.asc,desc:c.desc,n:c.n,nl:c.nl,vmax:c.vmaxk,avgv:c.avgv,avgdown:c.avgdown,runT:c.runT,tot:c.tot,pause:c.pause,hi:c.hi,lo:c.lo,longest:c.longest,avgLen:c.avgLen,peak:c.peak,
+   sp:pts.filter((_,i)=>i%n===0).map(p=>+(p.spd*3.6).toFixed(1)),al:pts.filter((_,i)=>i%n===0).map(p=>Math.round(p.alt)),pts:pts.filter((_,i)=>i%Math.max(1,Math.floor(pts.length/400))===0).map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5),Math.round(p.alt),p.st[0],p.rid])};
+  hist.unshift(rec);LS('st_hist',hist);if(hist[0].pts.length&&!LS('st_hist'))alert('Speicher voll – Tag nicht gesichert.')}
+ if(ST.notif&&window.Notification&&Notification.permission==='granted'&&hist[0])try{new Notification(skT('Skitag gespeichert'),{body:f1(hist[0].dist)+' km · '+hist[0].n+' Abfahrten'})}catch(e){}
+ LS('st_live',null);S=null;tab='stats';render()}
+function mkSim(la0,lo0){let t=Date.now()-72e5,x=0,y=0,z=2400,ph='down',n=0,k=0,yb=1,xb=0;
+ return()=>{t+=4000;n++;let spd=0;
+  if(ph==='down'){spd=9+4*Math.sin(n/7)+Math.random();const dy=spd*4;y+=dy*.8;x=Math.sin(y/180+k)*(60+k*15)+k*40;z-=dy*.28;if(z<=1800){ph='r1';n=0;yb=y;xb=x}}
+  else if(ph==='r1'){spd=.2;if(n>=3){ph='lift';n=0}}
+  else if(ph==='lift'){spd=4.5;y-=18;z=1800+(yb-Math.max(0,y))/yb*600;x=xb*Math.max(0,y)/yb;if(y<=0){y=0;ph='r2';n=0}}
+  else{spd=.2;if(n>=4){ph='down';n=0;k=(k+1)%8;z=2400}}
+  return{t,lat:la0-y/111320,lon:lo0+x/75300,alt:z+(Math.random()-.5)*3,spd,acc:5}}}
+
+/* ---------- Wetter ---------- */
+async function loadW(){try{
+ let la=47.447,lo=12.392;if(pts.length){la=pts[pts.length-1].lat;lo=pts[pts.length-1].lon}else if(UP){la=UP.la;lo=UP.lo}
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,wind_speed_10m,wind_direction_10m,snow_depth,visibility&daily=snowfall_sum,uv_index_max,precipitation_probability_max&timezone=auto`);
+ const j=await r.json(),c=j.current,d=j.daily;const dir=['N','NO','O','SO','S','SW','W','NW'][Math.round(c.wind_direction_10m/45)%8];
+ W={...W,t:c.temperature_2m,f:c.apparent_temperature,w:c.wind_speed_10m,wd:dir,sv:Math.round(c.snow_depth*100),vis:c.visibility/1000,n24:d.snowfall_sum[0],uv:d.uv_index_max[0],pp:d.precipitation_probability_max[0],live:true};render()}catch(e){}}
+
+/* ---------- Charts / Karte ---------- */
+function line(cv,data,col,unit){if(!cv)return;const dp=devicePixelRatio||1,w=cv.clientWidth,h=150;cv.width=w*dp;cv.height=h*dp;cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dp,dp);
+ if(data.length<2){g.fillStyle='#8b93a1';g.fillText('Noch keine Daten',10,20);return}
+ const mn=Math.min(...data),mx=Math.max(...data)||1,sp=(mx-mn)||1;const X=i=>8+i/(data.length-1)*(w-16),Y=v=>h-18-(v-mn)/sp*(h-36);
+ g.beginPath();data.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v)));g.strokeStyle=col;g.lineWidth=2.5;g.lineJoin='round';g.stroke();
+ g.lineTo(X(data.length-1),h);g.lineTo(8,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,col+'55');gr.addColorStop(1,col+'00');g.fillStyle=gr;g.fill();
+ g.fillStyle='#8b93a1';g.font='11px sans-serif';g.fillText(Math.round(mx)+unit,10,12);g.fillText(Math.round(mn)+unit,10,h-4)}
+function draw(){const cv=$('#map');if(!cv)return;const dp=devicePixelRatio||1,w=cv.clientWidth,h=+cv.dataset.h||380;cv.width=w*dp;cv.height=h*dp;cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dp,dp);
+ g.fillStyle='#0c1014';g.fillRect(0,0,w,h);g.strokeStyle='#1a2026';for(let i=0;i<w;i+=40){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke()}for(let i=0;i<h;i+=40){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}
+ const P=pts;if(P.length<2){g.fillStyle='#8b93a1';g.fillText('Starte einen Skitag, um Strecken zu sehen.',16,30);return}
+ let a=Math.min(...P.map(p=>p.lat)),b=Math.max(...P.map(p=>p.lat)),c=Math.min(...P.map(p=>p.lon)),d=Math.max(...P.map(p=>p.lon));
+ const kx=Math.cos(P[0].lat*rad),sx=(d-c)*kx||1e-4,sy=(b-a)||1e-4,sc=Math.min((w-40)/sx,(h-40)/sy),ox=(w-sx*sc)/2,oy=(h-sy*sc)/2;
+ const X=p=>ox+(p.lon-c)*kx*sc,Y=p=>h-oy-(p.lat-a)*sc;
+ P.forEach((p,i)=>{if(!i)return;const q=P[i-1];g.beginPath();g.moveTo(X(q),Y(q));g.lineTo(X(p),Y(p));
+  if(p.st==='down'){g.strokeStyle=pal[p.rid%8];g.lineWidth=3;g.setLineDash([])}else if(p.st==='lift'){g.strokeStyle='#6b7280';g.lineWidth=1.5;g.setLineDash([5,4])}else{g.strokeStyle='#444';g.lineWidth=1;g.setLineDash([])}g.stroke()});
+ g.setLineDash([]);const hi=P.reduce((m,p)=>p.alt>m.alt?p:m),lo=P.reduce((m,p)=>p.alt<m.alt?p:m),L=P[P.length-1];
+ [[hi,'▲ '+Math.round(hi.alt)+' m (Bergstation)'],[lo,'▼ '+Math.round(lo.alt)+' m (Talstation)']].forEach(([p,t])=>{g.fillStyle='#fff';g.beginPath();g.arc(X(p),Y(p),4,0,7);g.fill();g.font='11px sans-serif';g.fillText(t,Math.min(X(p)+8,w-120),Y(p)-6)});
+ g.fillStyle='#7fd8ff';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(X(L),Y(L),7,0,7);g.fill();g.stroke()}
+
+/* ---------- Österreich-Karte ---------- */
+const AT=[[9.55,47.54],[9.75,47.55],[10.2,47.28],[10.45,47.55],[10.9,47.52],[11.26,47.39],[11.6,47.6],[12.18,47.62],[12.8,47.65],[13,47.85],[13,48.25],[13.45,48.56],[13.8,48.77],[14.7,48.6],[15,48.99],[15.8,48.8],[16.9,48.62],[17.1,48.12],[17.1,47.8],[16.75,47.8],[16.45,47.4],[16.4,47],[16.1,46.99],[15.98,46.68],[15,46.65],[14.8,46.58],[14.3,46.5],[13.7,46.52],[13.28,46.56],[12.95,46.61],[12.4,46.74],[11.5,47],[10.5,46.85],[10.1,46.85],[9.6,47.05],[9.57,47.24]];
+const RES=[['Sölden',46.97,11.01,'Tirol'],['Obergurgl-Hochgurgl',46.87,11.03,'Tirol'],['Ischgl',47.01,10.29,'Tirol'],['St. Anton am Arlberg',47.13,10.27,'Tirol'],['Serfaus-Fiss-Ladis',47.04,10.61,'Tirol'],['Kaunertaler Gletscher',46.87,10.73,'Tirol'],['Pitztaler Gletscher',46.93,10.87,'Tirol'],['Stubaier Gletscher',47,11.12,'Tirol'],['Kühtai',47.21,11.02,'Tirol'],['Axamer Lizum',47.19,11.3,'Tirol'],['Seefeld',47.33,11.19,'Tirol'],['Mayrhofen / Zillertal',47.16,11.86,'Tirol'],['Hintertuxer Gletscher',47.07,11.67,'Tirol'],['Zillertal Arena',47.22,12,'Tirol'],['Alpbachtal',47.4,11.95,'Tirol'],['Wildschönau',47.4,12.01,'Tirol'],['SkiWelt Brixental',47.46,12.19,'Tirol'],['Kitzbühel',47.45,12.39,'Tirol'],['Fieberbrunn',47.47,12.54,'Tirol'],['Lech-Zürs',47.21,10.14,'Vorarlberg'],['Warth-Schröcken',47.26,10.18,'Vorarlberg'],['Damüls-Mellau',47.28,9.89,'Vorarlberg'],['Montafon',47.07,9.92,'Vorarlberg'],['Brandnertal',47.08,9.73,'Vorarlberg'],['Laterns',47.3,9.72,'Vorarlberg'],['Saalbach-Hinterglemm',47.39,12.64,'Salzburg'],['Zell am See-Kaprun',47.32,12.79,'Salzburg'],['Kitzsteinhorn',47.2,12.69,'Salzburg'],['Hochkönig',47.41,12.9,'Salzburg'],['Bad Gastein',47.11,13.13,'Salzburg'],['Großarltal',47.22,13.2,'Salzburg'],['Wagrain-Flachau',47.34,13.38,'Salzburg'],['Zauchensee',47.26,13.43,'Salzburg'],['Obertauern',47.25,13.56,'Salzburg'],['Mauterndorf',47.14,13.67,'Salzburg'],['Schladming-Dachstein',47.39,13.69,'Steiermark'],['Hauser Kaibling',47.37,13.77,'Steiermark'],['Riesneralm (Donnersbachwald)',47.28,14.04,'Steiermark'],['Tauplitz',47.63,14,'Steiermark'],['Kreischberg',47.12,14.07,'Steiermark'],['Mariazeller Land',47.77,15.31,'Steiermark'],['Stuhleck',47.55,15.8,'Steiermark'],['Katschberg',47.05,13.62,'Kärnten'],['Bad Kleinkirchheim',46.82,13.75,'Kärnten'],['Gerlitzen Alpe',46.69,13.92,'Kärnten'],['Nassfeld',46.57,13.28,'Kärnten'],['Mölltaler Gletscher',46.98,13.03,'Kärnten'],['Heiligenblut',47.04,12.84,'Kärnten'],['Lienz / Zettersfeld',46.82,12.8,'Osttirol'],['Kals-Matrei',47.01,12.55,'Osttirol'],['Dachstein West (Gosau)',47.55,13.52,'Oberösterreich'],['Hinterstoder',47.69,14.15,'Oberösterreich'],['Semmering',47.63,15.83,'Niederösterreich'],['Ötscher',47.88,15.2,'Niederösterreich'],['Hochkar',47.75,14.95,'Niederösterreich']];
+let selR=null,RP=[];const TC={};
+const mx=(lo,z)=>(lo+180)/360*256*2**z,my=(la,z)=>{const s=Math.sin(la*rad);return(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+function drawAT(){const cv=$('#at');if(!cv)return;const dp=devicePixelRatio||1,w=cv.clientWidth,z=6,x0=mx(9.3,z),x1=mx(17.4,z),y0=my(49.15,z),y1=my(46.2,z),s=w/(x1-x0),h=Math.round((y1-y0)*s);
+ cv.width=w*dp;cv.height=h*dp;cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dp,dp);g.fillStyle='#0c1014';g.fillRect(0,0,w,h);
+ for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){const k=tx+'/'+ty;if(!TC[k]){const im=new Image();im.crossOrigin='anonymous';TC[k]={im,ok:0};im.onload=()=>{TC[k].ok=1;drawAT()};im.src='https://'+'abc'[(tx+ty)%3]+'.tile.opentopomap.org/'+z+'/'+tx+'/'+ty+'.png'}
+  if(TC[k].ok)g.drawImage(TC[k].im,(tx*256-x0)*s,(ty*256-y0)*s,256*s+.6,256*s+.6)}
+ const X=lo=>(mx(lo,z)-x0)*s,Y=la=>(my(la,z)-y0)*s;g.beginPath();AT.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])));g.closePath();g.fillStyle='rgba(127,216,255,.07)';g.fill();g.strokeStyle='rgba(11,123,209,.8)';g.lineWidth=1.5;g.stroke();
+ RP=[];RES.forEach((r,i)=>{const x=X(r[2]),y=Y(r[1]);RP.push([x,y,i]);g.beginPath();g.arc(x,y,i===selR?7:4,0,7);g.fillStyle=i===selR?'#fff':'#0b7bd1';g.fill();g.strokeStyle=i===selR?'#0b7bd1':'#fff';g.lineWidth=1.5;g.stroke();if(i===selR){g.strokeStyle='#0b7bd1';g.lineWidth=3;g.stroke();g.font='bold 12px sans-serif';const tw=g.measureText(r[0]).width,lx=Math.min(Math.max(4,x-tw/2),w-tw-4);g.strokeStyle='#fff';g.lineWidth=4;g.strokeText(r[0],lx,y-12);g.fillStyle='#111';g.fillText(r[0],lx,y-12)}});
+ const L=pts[pts.length-1];if(L){g.beginPath();g.arc(X(L.lon),Y(L.lat),6,0,7);g.fillStyle='#5be3a0';g.fill()}
+ g.font='9px sans-serif';g.fillStyle='#46566a';g.fillText('© OpenStreetMap · © OpenTopoMap',w-120,h-5)}
+function atTap(e){const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=28;RP.forEach(p=>{const d=Math.hypot(p[0]-x,p[1]-y);if(d<bd){bd=d;b=p[2]}});if(b!=null){selR=b;goRes(b);scrollTo(0,0)}}
+/* ---------- Detailkarte (OpenStreetMap) ---------- */
+let DET=null,hlN=null,dq='',detTok=0;const TD={};
+const DC={novice:'#5be3a0',easy:'#4aa8ff',intermediate:'#ff5d6c',advanced:'#e8eaed',expert:'#e8eaed',freeride:'#ff9f43'};
+const PC={novice:'#1fa971',easy:'#2b7fe0',intermediate:'#e5383b',advanced:'#14181d',expert:'#14181d',freeride:'#f08a24'},PW={novice:0,easy:1,intermediate:2,freeride:3,advanced:4,expert:4};
+const LT={gondola:'Gondel',cable_car:'Seilbahn',chair_lift:'Sessellift',drag_lift:'Schlepplift','t-bar':'Schlepplift','j-bar':'Schlepplift',platter:'Tellerlift',magic_carpet:'Zauberteppich',mixed_lift:'Kombibahn',funicular:'Standseilbahn',rope_tow:'Seillift'};
+const OV=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+/* Fokus-Skigebiete: b = [Süd, West, Nord, Ost] */
+const FR=[
+ {id:'planai',n:'Planai · Schladming',b:[47.33,13.64,47.41,13.80],s:'Steiermark'},
+ {id:'riesneralm',n:'Riesneralm',b:[47.24,13.97,47.33,14.10],s:'Steiermark'},
+ {id:'tauplitz',n:'Tauplitz',b:[47.54,13.90,47.65,14.06],s:'Steiermark'},
+ {id:'obertauern',n:'Obertauern',b:[47.20,13.50,47.29,13.62],s:'Salzburg'},
+ {id:'kreischberg',n:'Kreischberg',b:[47.08,14.02,47.16,14.14],s:'Steiermark'}];
+FR.forEach(r=>r.c=[(r.b[0]+r.b[2])/2,(r.b[1]+r.b[3])/2]);let curR=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const plen=a=>{let s=0;for(let i=1;i<a.length;i++)s+=hav({lat:a[i-1][0],lon:a[i-1][1]},{lat:a[i][0],lon:a[i][1]});return s};
+const inBB=p=>!!(p&&DET&&DET.bb&&p.lat>=DET.bb[0]&&p.lat<=DET.bb[2]&&p.lon>=DET.bb[1]&&p.lon<=DET.bb[3]);
+function clus(j,c){if(j.length<2)return j;const bx=j.map(e=>{let a=90,o=180,A=-90,O=-180;e.g.forEach(p=>{a=Math.min(a,p[0]);A=Math.max(A,p[0]);o=Math.min(o,p[1]);O=Math.max(O,p[1])});return[a-.0025,o-.0035,A+.0025,O+.0035,plen(e.g)]});
+const par=j.map((_,i)=>i),F=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i]}return i};
+for(let i=0;i<bx.length;i++)for(let k=i+1;k<bx.length;k++){const u=bx[i],v=bx[k];if(u[0]<=v[2]&&v[0]<=u[2]&&u[1]<=v[3]&&v[1]<=u[3])par[F(i)]=F(k)}
+const G={};bx.forEach((u,i)=>{const r=F(i),d=hav({lat:c[0],lon:c[1]},{lat:Math.min(Math.max(c[0],u[0]),u[2]),lon:Math.min(Math.max(c[1],u[1]),u[3])}),g=G[r]=G[r]||{l:0,d:1e9};g.l+=u[4];g.d=Math.min(g.d,d)});
+let best=null;Object.entries(G).forEach(([r,g])=>{if(g.d<4000&&(!best||g.l>G[best].l))best=r});if(best==null)Object.entries(G).forEach(([r,g])=>{if(!best||g.l>G[best].l)best=r});
+return j.filter((_,i)=>F(i)==best)}
+async function loadBB(name,q,key,fr){const tk=++detTok;DET={name,status:'Lade Pisten & Lifte aus OpenStreetMap …',fr};hlN=null;render();
+ try{const ck='st_det2_'+key;let j=LS(ck);
+  if(!j){const bb='('+q.join(',')+')',qq='[out:json][timeout:40];(way["piste:type"="downhill"]'+bb+';way["aerialway"~"^(gondola|cable_car|chair_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|mixed_lift|rope_tow|funicular)$"]'+bb+';);out geom tags;';let d=null,err=null;
+   try{d=await Promise.any(OV.map(async(u,i)=>{if(i)await new Promise(r=>setTimeout(r,i*2500));const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),22000);try{const res=await fetch(u,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(qq)});if(!res.ok)throw new Error('HTTP '+res.status);return await res.json()}finally{clearTimeout(tm)}}))}catch(e){err=(e.errors&&e.errors[0])||e}
+   if(!d)throw err||new Error('keine Antwort');
+   j=d.elements.filter(e=>e.geometry&&e.tags&&e.tags.area!=='yes').map(e=>({t:{n:e.tags.name||e.tags.ref||'',d:e.tags['piste:difficulty'],a:e.tags.aerialway,p:e.tags['piste:type']},g:e.geometry.map(p=>[+p.lat.toFixed(5),+p.lon.toFixed(5)])}));if(j.length)LS(ck,j)}
+  if(tk!==detTok)return;
+  if(fr==null)j=clus(j,[(q[0]+q[2])/2,(q[1]+q[3])/2]);const pistes=[],lifts=[];let b=[90,180,-90,-180];
+  j.forEach(e=>{e.g.forEach(p=>{b=[Math.min(b[0],p[0]),Math.min(b[1],p[1]),Math.max(b[2],p[0]),Math.max(b[3],p[1])]});const l=plen(e.g);
+   if(e.t.p)pistes.push({n:e.t.n||'Piste (ohne Namen)',d:e.t.d,g:e.g,l});else lifts.push({n:e.t.n||'Lift (ohne Namen)',ty:e.t.a,g:e.g,l})});
+  if(!j.length)DET={name,status:'Keine Pisten oder Lifte in OpenStreetMap gefunden.',fr,rt:[name,q,key,fr]};else DET={name,pistes,lifts,b,bb:fr!=null?q:[b[0]-.003,b[1]-.004,b[2]+.003,b[3]+.004],status:'ok',fr};if(window.skDet)skDet(DET)
+ }catch(e){if(tk!==detTok)return;DET={name,status:'Laden nicht möglich. Das klappt nur mit Internet, z. B. in der heruntergeladenen Version ('+esc(e.message)+').',fr,rt:[name,q,key,fr]}}
+ render()}
+function loadFR(i){curR=i;const r=FR[i];loadBB(r.n,r.b,r.id,i)}
+function detRetry(){if(DET&&DET.rt){try{localStorage.removeItem('st_det2_'+DET.rt[2])}catch(e){}loadBB(...DET.rt)}}
+function loadDet(la,lo,name,r){const d=r/111320;loadBB(name,[la-d,lo-d*1.45,la+d,lo+d*1.45],'c2_'+name+'_'+r,null)}
+async function findArea(q){if(!q.trim())return;tab='map';DET={name:q,status:'Suche …'};render();try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+' Skigebiet'));const j=await r.json();if(!j.length){DET={name:q,status:'Ort nicht gefunden.'};render();return}loadDet(+j[0].lat,+j[0].lon,q,7000)}catch(e){DET={name:q,status:'Suche nicht möglich. Das klappt nur mit Internet.'};render()}}
+function here(){tab='map';navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>loadDet(p.coords.latitude,p.coords.longitude,'Meine Position',7000),()=>alert('Kein Standort verfügbar.')):alert('Kein GPS verfügbar.')}
+function pick(i,k){hlN=k==='p'?DET.PL[i].n:DET.lifts[i].n;render()}
+function mine(){const o={km:0,n:0,vert:0,days:0,tr:[]};if(!DET||!DET.bb)return o;hist.forEach(h=>{const P=h.pts||[];if(!P.length||!inBB({lat:P[0][0],lon:P[0][1]}))return;o.days++;o.n+=h.n;o.vert+=h.desc;o.tr.push(P);for(let i=1;i<P.length;i++)if(P[i][3]==='d')o.km+=hav({lat:P[i-1][0],lon:P[i-1][1]},{lat:P[i][0],lon:P[i][1]})/1000});return o}
+function detHTML(){
+ const chips=FR.map((r,i)=>`<button class="tag chip ${DET&&DET.fr===i?'on':''}" onclick="tab='map';loadFR(${i})">${r.n}</button>`).join('');
+ let head=`<div class="card"><div class="s">Skigebiet wählen · echte Pisten &amp; Lifte aus OpenStreetMap</div><div>${chips}</div></div>`;
+ let tail=`<h2>Anderes Skigebiet</h2><div class="card"><div style="display:flex;gap:8px"><input value="${esc(dq)}" oninput="dq=this.value" placeholder="Skigebiet suchen …" style="flex:1;min-width:0;background:var(--c2);color:#fff;border:0;border-radius:12px;padding:12px;font-size:15px"><button class="btn" style="width:auto;margin:0;padding:0 18px" onclick="findArea(dq)">Suchen</button></div>${selR!=null?'<button class="btn o" onclick="loadDet(RES[selR][1],RES[selR][2],RES[selR][0],7000)">'+esc(RES[selR][0])+': Pisten &amp; Lifte laden</button>':''}<button class="btn o" onclick="here()">Rund um meine Position laden</button></div>`;
+ if(DM==='areas')return head+tail;head=tail='';
+ if(!DET)return `<div class="card s">Noch kein Skigebiet geladen. ${MMT||'Wähle eins im Tab „Gebiete“.'}</div>`;
+ if(!DET.b)return head+`<div class="card s">${esc(DET.name)}: ${DET.status}${DET.rt?'<button class="btn o" onclick="detRetry()">Erneut versuchen</button>':''}</div>`+tail;
+ const P={};DET.pistes.forEach(p=>{const k=p.n+'|'+p.d;(P[k]=P[k]||{n:p.n,d:p.d,l:0}).l+=p.l});const PL=Object.values(P).sort((a,b)=>b.l-a.l);DET.PL=PL;
+ const tl=DET.pistes.reduce((s,p)=>s+p.l,0),ll=DET.lifts.reduce((s,l)=>s+l.l,0),L=pts[pts.length-1],on=pts.length>8&&inBB(L),c=on?allStats():null;
+ const pv=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+ const M=mine(),pill=on?pv('ZEIT',hm(c.tot))+pv('ABFAHRTEN',c.n)+pv('VERT',Math.round(c.desc).toLocaleString(window.SK_LANG||'de')+' m')+pv('DISTANZ',f1(c.dist/1000,1)+' km'):M.days?pv('DEINE PISTEN-KM',f1(M.km,1))+pv('ABFAHRTEN',M.n)+pv('VERT',Math.round(M.vert).toLocaleString(window.SK_LANG||'de')+' m')+pv('SKITAGE',M.days):pv('PISTEN-KM',f1(tl/1000,0))+pv('PISTEN',PL.length)+pv('LIFTE',DET.lifts.length)+pv('LIFT-KM',f1(ll/1000,0));
+ const dot=(c,t)=>`<i><span style="color:${c}">●</span> ${t}</i>`;
+ return head+`<div class="mapbox"><canvas id="dt"></canvas><div class="pill">${pill}</div></div><div class="card"><b>${esc(DET.name)}</b>${DET.fr!=null&&FR[DET.fr].s==='Salzburg'?' <span class="s">· liegt in Salzburg</span>':''}<div class="grid" style="margin-top:8px">${kp(f1(tl/1000,1),'Pisten-km')}${kp(PL.length,'Pisten')}${kp(DET.lifts.length,'Lifte')}${kp(f1(ll/1000,1),'Lift-km')}${M.days?kp(f1(M.km,1),'Deine Pisten-km')+kp(M.days,'Deine Skitage'):''}</div><div class="lg s">${dot('#1fa971','sehr leicht')}${dot('#2b7fe0','leicht')}${dot('#e5383b','mittel')}${dot('#fff','schwer')}${dot('#f08a24','Freeride')}<i>▪ ▪ ▪ Lifte</i></div><div class="s" style="margin-top:8px">Offen/geschlossen und Wartezeiten stehen nicht in OSM. Tippe unten auf einen Eintrag, um ihn zu markieren.</div></div><h2>Lifte</h2><div class="card">${DET.lifts.slice(0,80).map((l,i)=>`<div class="row" onclick="pick(${i},'l')"><span>${esc(l.n)}<br><span class="s">${LT[l.ty]||esc(l.ty||'Lift')}</span></span><b>${f1(l.l/1000,2)} km</b></div>`).join('')||'<span class="s">Keine Lifte gefunden.</span>'}</div><h2>Pisten</h2><div class="card">${PL.slice(0,80).map((p,i)=>`<div class="row" onclick="pick(${i},'p')"><span><span style="color:${DC[p.d]||'#8b93a1'}">●</span> ${esc(p.n)}</span><b>${f1(p.l/1000,2)} km</b></div>`).join('')}</div>`+tail}
+function drawDT(){const cv=$('#dt');if(!cv||!DET||!DET.b)return;const dp=devicePixelRatio||1,w=cv.clientWidth;if(!w)return;
+ let a0=DET.b[0],o0=DET.b[1],a1=DET.b[2],o1=DET.b[3];
+ pts.forEach(p=>{if(inBB(p)){a0=Math.min(a0,p.lat);a1=Math.max(a1,p.lat);o0=Math.min(o0,p.lon);o1=Math.max(o1,p.lon)}});
+ a0-=.002;a1+=.002;o0-=.003;o1+=.003;
+ const z=Math.min(16,Math.max(10,Math.ceil(Math.log2(w*360/(256*(o1-o0))))+1));
+ let x0=mx(o0,z),x1=mx(o1,z),y0=my(a1,z),y1=my(a0,z);
+ const s=Math.min(w/(x1-x0),640/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2,h=Math.max(360,Math.round((y1-y0)*s));
+ x0=cx-w/s/2;x1=cx+w/s/2;y0=cy-h/s/2-28/s;y1=y0+h/s;
+ cv.width=w*dp;cv.height=h*dp;cv.style.height=h+'px';const g=cv.getContext('2d');g.scale(dp,dp);g.fillStyle='#e4edf3';g.fillRect(0,0,w,h);
+ for(let tx=Math.floor(x0/256);tx<=Math.floor(x1/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor(y1/256);ty++){const k=z+'/'+tx+'/'+ty;if(!TD[k]){const im=new Image();im.crossOrigin='anonymous';TD[k]={im,ok:0};im.onload=()=>{TD[k].ok=1;drawDT()};im.src='https://'+'abc'[(tx+ty)%3]+'.tile.opentopomap.org/'+k+'.png'}if(TD[k].ok)g.drawImage(TD[k].im,(tx*256-x0)*s,(ty*256-y0)*s,256*s+.6,256*s+.6)}
+ g.fillStyle='rgba(236,245,251,.62)';g.fillRect(0,0,w,h);
+ const X=lo=>(mx(lo,z)-x0)*s,Y=la=>(my(la,z)-y0)*s,path=a=>{g.beginPath();a.forEach((p,i)=>i?g.lineTo(X(p[1]),Y(p[0])):g.moveTo(X(p[1]),Y(p[0])))};g.lineJoin='round';g.lineCap='round';
+ [...DET.pistes].sort((a,b)=>(PW[a.d]||1)-(PW[b.d]||1)).forEach(p=>{const hl=p.n===hlN;path(p.g);if(hl){g.setLineDash([]);g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=10;g.stroke();path(p.g)}g.setLineDash([.1,hl?6:5.5]);g.strokeStyle=PC[p.d]||'#6b7a89';g.lineWidth=hl?5.5:3.4;g.stroke()});
+ g.setLineDash([]);
+ DET.lifts.forEach(l=>{const hl=l.n===hlN;path(l.g);g.lineCap='butt';g.setLineDash([10,7]);g.strokeStyle=hl?'#000':'#2c313a';g.lineWidth=hl?4.5:2.6;g.stroke();g.setLineDash([]);g.lineCap='round';[l.g[0],l.g[l.g.length-1]].forEach(p=>{g.beginPath();g.arc(X(p[1]),Y(p[0]),3.6,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=1.8;g.strokeStyle='#2c313a';g.stroke()})});
+ const hi=[...DET.pistes,...DET.lifts].find(e=>e.n===hlN);if(hi){const m=hi.g[hi.g.length>>1],x=Math.min(Math.max(4,X(m[1])-30),w-130);g.font='bold 12px sans-serif';g.strokeStyle='#fff';g.lineWidth=4;g.strokeText(hi.n,x,Y(m[0])-10);g.fillStyle='#111';g.fillText(hi.n,x,Y(m[0])-10)}
+ mine().tr.forEach(P=>{for(let i=1;i<P.length;i++){if(P[i][3]!=='d')continue;g.beginPath();g.moveTo(X(P[i-1][1]),Y(P[i-1][0]));g.lineTo(X(P[i][1]),Y(P[i][0]));g.strokeStyle='rgba(53,200,180,.9)';g.lineWidth=3.6;g.stroke()}});
+ const L=pts[pts.length-1];
+ if(L&&inBB(L)){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p.lon),Y(p.lat)):g.moveTo(X(p.lon),Y(p.lat)));g.strokeStyle='#35c8b4';g.lineWidth=4.5;g.stroke();
+  const x=X(L.lon),y=Y(L.lat);g.beginPath();g.arc(x,y,17,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=4;g.strokeStyle='#35c8b4';g.stroke();g.fillStyle='#35c8b4';g.beginPath();g.arc(x,y,8,0,7);g.fill()}
+ g.font='9px sans-serif';g.fillStyle='#5b6b78';g.textAlign='right';g.fillText('© OpenStreetMap · © OpenTopoMap (CC-BY-SA)',w-6,h-5);g.textAlign='start'}
+
+/* ---------- Track-Statistik, Leaflet-Karte, Einstellungen ---------- */
+function tgrid(){const c=allStats(),L=pts[pts.length-1],u=U(),sp=L?L.spd*3.6*u.sf:0,sl={down:['Abfahrt','var(--g)'],lift:['Lift','var(--y)'],rest:['Pause','var(--m)']}[cur],st=S?(S.paused?['Pausiert','var(--y)']:sl):['Bereit','var(--m)'];
+ return`<div style="text-align:center"><span class="st" style="color:${st[1]}">${st[0]}</span></div><div class="big">${f1(sp,0)}</div><div class="s" style="text-align:center;margin-bottom:10px">${u.s}${S&&S.gps?' · GPS '+(typeof acc==='number'?'±'+Math.round(acc)+' m':(acc||'warte …')):''}${S&&S.demo?' · DEMO':''}</div>
+<div class="grid">${kp(f1(c.avgv*u.sf,1),'Ø '+u.s)}${kp(f1(c.vmaxk*u.sf,0),'Max '+u.s)}${kp(f1(c.dist/1000*u.df,2),u.d+' gefahren')}${kp(Math.round(c.asc*u.af),u.a+' bergauf')}${kp(Math.round(c.desc*u.af),u.a+' bergab')}${kp(L?Math.round(L.alt*u.af):'–','Seehöhe '+u.a)}${kp(hm(c.tot),'Dauer Aktivität')}${kp(c.n,'Abfahrten')}</div>`}
+let lmap=null,lbase=null,lgrp=null,ltrk=null,lpos=null,lkey='',lcnt=-1,lfix=0;
+const BASE={topo:['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',17,'© OpenStreetMap · © OpenTopoMap'],osm:['https://tile.openstreetmap.org/{z}/{x}/{y}.png',19,'© OpenStreetMap'],sat:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',19,'© Esri World Imagery']};
+let MMT='',UP=null;const mm=t=>{MMT=t;const e=$('#mmsg');if(e)e.textContent=t;else if(tab==='home')render()};
+function setBase(){if(!lmap)return;if(lbase)lmap.removeLayer(lbase);const b=BASE[ST.map]||BASE.topo;lbase=(window.skTL||(m=>L.tileLayer(b[0],{maxZoom:b[1],attribution:b[2],subdomains:'abc'}).addTo(m)))(lmap);lbase.bringToBack()}
+function initMap(){const el=$('#mslot');if(!el)return;
+ if(typeof L==='undefined'){el.innerHTML='<div class="card s">Karte nicht verfügbar: Leaflet konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';return}
+ el.appendChild($('#lm'));
+ if(!lmap){lmap=L.map('lm',{zoomControl:true}).setView([47.4,13.5],7);lgrp=L.layerGroup().addTo(lmap);ltrk=L.polyline([],{color:'#35c8b4',weight:5}).addTo(lmap);setBase();lkey='';lcnt=-1;lfix=0}
+ setTimeout(()=>{lmap.invalidateSize();mapUpdate()},60);if(!navigator.onLine)mm('Offline: Kartenkacheln können nicht geladen werden.')}
+function fitArea(){if(lmap&&DET&&DET.b)lmap.fitBounds([[DET.b[0],DET.b[1]],[DET.b[2],DET.b[3]]],{padding:[20,20]});else mm('Erst ein Skigebiet laden.')}
+function setPos(la,lo){if(!lmap)return;if(!lpos)lpos=L.circleMarker([la,lo],{radius:9,color:'#fff',weight:3,fillColor:'#2b7fe0',fillOpacity:1}).addTo(lmap);else lpos.setLatLng([la,lo])}
+function mapUpdate(){if(!lmap||!$('#mslot'))return;const k=DET&&DET.pistes?DET.name+DET.pistes.length+DET.lifts.length:'';
+ if(k!==lkey){lkey=k;lgrp.clearLayers();if(k){DET.pistes.forEach(p=>L.polyline(p.g,{color:PC[p.d]||'#6b7a89',weight:4,opacity:.9}).bindTooltip(p.n).addTo(lgrp));
+  DET.lifts.forEach(l=>{L.polyline(l.g,{color:'#222',weight:3,dashArray:'8 6'}).bindTooltip((LT[l.ty]||'Lift')+': '+l.n).addTo(lgrp);[[l.g[0],'Talstation'],[l.g[l.g.length-1],'Bergstation']].forEach(([p,t])=>L.circleMarker(p,{radius:5,color:'#222',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(t+' · '+l.n).addTo(lgrp))});fitArea()}}
+ const L0=pts[pts.length-1]||(UP&&{lat:UP.la,lon:UP.lo});if(L0){setPos(L0.lat,L0.lon);if(!lfix){lfix=1;if(!k)lmap.setView([L0.lat,L0.lon],ST.zoom)}}
+ if(pts.length!==lcnt){lcnt=pts.length;const st=Math.max(1,Math.floor(pts.length/1500));ltrk.setLatLngs(pts.filter((_,i)=>i%st===0).map(p=>[p.lat,p.lon]))}}
+function curArea(){if(pts.length)return area(pts[0]);if(UP){const me={lat:UP.la,lon:UP.lo};if(DET&&DET.status==='ok'&&inBB(me))return DET.name.startsWith('Umgebung')?'Skigebiet in deiner Nähe':esc(DET.name);const a=area(me);return a==='Unbekannt'?'Kein Skigebiet in der Nähe':a}return'–'}
+function detectLoc(center){if(!ST.gps)return mm('GPS ist in den Einstellungen deaktiviert.');if(!navigator.geolocation)return mm('Kein GPS in diesem Browser.');mm('Standort wird ermittelt …');
+ navigator.geolocation.getCurrentPosition(p=>{UP={la:p.coords.latitude,lo:p.coords.longitude};lfix=0;setPos(UP.la,UP.lo);if(center&&lmap)lmap.setView([UP.la,UP.lo],Math.max(ST.zoom,15));
+  const me={lat:UP.la,lon:UP.lo};if(DET&&DET.status==='ok'&&inBB(me)){mm('Skigebiet erkannt: '+DET.name);loadW();return}
+  const i=FR.findIndex(r=>UP.la>=r.b[0]&&UP.la<=r.b[2]&&UP.lo>=r.b[1]&&UP.lo<=r.b[3]);
+  if(i>=0){mm('Skigebiet erkannt: '+FR[i].n);loadFR(i)}else{let b=null,bd=15000;RES.forEach(r=>{const d=hav(me,{lat:r[1],lon:r[2]});if(d<bd){bd=d;b=r[0]}});mm(b?'Skigebiet erkannt: '+b:'Lade Pisten rund um deinen Standort …');loadDet(UP.la,UP.lo,b||'Umgebung '+UP.la.toFixed(2)+','+UP.lo.toFixed(2),7000)}
+  loadW()},e=>mm(e.code==1?'Standortzugriff verweigert. Bitte in den Browser-/iOS-Einstellungen erlauben und „Meine Position" tippen.':'Standort nicht verfügbar: '+e.message),{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function locate(){const p0=pts[pts.length-1];if(p0&&lmap)return lmap.setView([p0.lat,p0.lon],Math.max(ST.zoom,15));detectLoc(true)}
+function pauseRec(){if(S){S.paused=!S.paused;saveLive(true);render()}}
+function resetRec(){if(!confirm('Aktuelle Aufzeichnung wirklich zurücksetzen?'))return;pts=[];cur='rest';pend=[];rc=0;if(S)S.t0=Date.now();LS('st_live',null);lcnt=-1;render()}
+function sset(k,v){ST[k]=v;try{localStorage.setItem('st_set',JSON.stringify(ST))}catch(e){}if(k==='th')applyTh();if(k==='map')setBase();if(k==='notif'&&v){if(!window.Notification)alert('Benachrichtigungen werden von diesem Browser nicht unterstützt.');else if(Notification.permission!=='granted')Notification.requestPermission()}render()}
+function resetSet(){if(!confirm('Alle Einstellungen zurücksetzen?'))return;ST={...SD};try{localStorage.setItem('st_set',JSON.stringify(ST))}catch(e){}applyTh();setBase();render()}
+function delDay(id){if(!confirm('Diesen Skitag löschen?'))return;hist=hist.filter(h=>h.id!==id);LS('st_hist',hist);render()}
+function expDay(id){const h=hist.find(x=>x.id===id);$('#ex').innerHTML=`<textarea readonly>${esc(JSON.stringify(h))}</textarea><div class="s">Markieren &amp; kopieren (in Zwischenablage kopiert, falls erlaubt).</div>`;try{navigator.clipboard.writeText(JSON.stringify(h))}catch(e){}}
+function resetAll(){if(!confirm('ALLE gespeicherten Skitage und Statistiken unwiderruflich löschen?'))return;hist=[];LS('st_hist',[]);LS('st_live',null);if(!S){pts=[]}render()}
+/* ---------- Views ---------- */
+const kp=(v,l)=>`<div class="k"><b>${v}</b><span>${l}</span></div>`;
+const wx=()=>`<div class="card"><div style="display:flex;justify-content:space-between"><b style="font-size:34px">${f1(W.t,0)}°</b><span class="tag ${W.live?'':'d'}">${W.live?'LIVE · Open-Meteo':'DEMO-Daten'}</span></div><div class="s">Gefühlt ${f1(W.f,0)}° · Wind ${f1(W.w,0)} km/h ${W.wd}</div>
+<div class="grid" style="margin-top:10px">${kp(W.sv+' cm','Schnee Berg')}${kp(f1(W.n24,0)+' cm','Neuschnee 24 h')}${kp(W.pp+' %','Niederschlag')}${kp(f1(W.vis,0)+' km','Sicht · UV '+f1(W.uv,0))}</div>
+<div class="s" style="margin-top:8px">Schneehöhe Tal, Pistenzustand &amp; Vorhersage-Verlauf: ${W.live?'noch ohne Datenquelle (Demo)':'Demo'}.</div></div>`;
+function allStats(){const c=calc(pts);return c}
+function goRes(i){tab='map';loadDet(RES[i][1],RES[i][2],RES[i][0],7000)}
+let DM='map';
+const V={
+home(){const c=allStats(),L=hist[0];return`<h1>${ico('snow',24)}Hallo, Skifahrer</h1>
+<div class="card"><span class="s">Dein Skigebiet (per Standort erkannt)</span><div style="font-size:20px;font-weight:700">${curArea()}</div>${S?'':`<div class="s">${MMT}</div>${UP?'':'<button class="btn o" onclick="detectLoc()">'+ico('pin')+'Standort erlauben</button>'}`}
+${S?`<div class="s">Tag läuft · ${f1(c.dist/1000)} km · ${c.n} Abfahrten</div><button class="btn r" onclick="stop()">Skitag beenden</button>`:`<button class="btn" onclick="start(false)">Skitag starten (GPS)</button><button class="btn o" onclick="start(true)">Demo-Skitag simulieren</button>`}</div>
+<div class="grid">${kp(f1(c.down/1000,1),'Pisten-km')}${kp(f1(c.dist/1000,1),'km gesamt')}${kp(c.n,'Abfahrten')}${kp(Math.round(c.desc),'Hm bergab')}</div><canvas id="map" data-h="260" style="margin:10px 0" onclick="tab='map';render()"></canvas>${wx()}${L?`<h2>Letzter Skitag</h2><div class="card"><b>${ds(L.date)} · ${L.area}</b> ${L.demo?'<span class="tag d">DEMO</span>':''}<div class="s">${f1(L.dist)} km · ${L.n} Abfahrten · ${Math.round(L.desc)} Hm · max ${f1(L.vmax,0)} km/h</div></div>`:''}`},
+track(){return`<div id="mslot"></div><div id="mmsg" class="s" style="min-height:16px">${MMT}</div>
+<div class="sb"><button class="btn o sm" onclick="locate()">${ico('pin')}Meine Position</button><button class="btn o sm" onclick="fitArea()">${ico('fit')}Gebiet</button><button class="btn o sm" onclick="sset('map',{topo:'osm',osm:'sat',sat:'topo'}[ST.map])">${ico('layers')}${{topo:'Topo',osm:'Straße',sat:'Satellit'}[ST.map]}</button></div>
+${DET?`<div class="s">${esc(DET.name)}: ${DET.status==='ok'?DET.pistes.length+' Pisten · '+DET.lifts.length+' Lifte':DET.status}</div>`:''}
+<div id="spp">${window.skSpHTML?skSpHTML():''}</div><div id="tgrid" style="margin-top:12px">${tgrid()}</div>
+${S?`<div class="sb"><button class="btn o" onclick="pauseRec()">${S.paused?ico('play')+'Fortsetzen':ico('pause')+'Pause'}</button><button class="btn r" onclick="stop()">${ico('stop')}Beenden</button></div><button class="btn o" onclick="resetRec()">Aufzeichnung zurücksetzen</button>`:`<button class="btn" onclick="start(false)">Skitag starten (GPS)</button><button class="btn o" onclick="start(true)">Demo-Skitag simulieren</button>`}`},
+set(){const tg=(k,l,d)=>`<div class="row"><span>${l}${d?`<div class="s">${d}</div>`:''}</span><button class="tag chip ${ST[k]?'on':''}" onclick="sset('${k}',${!ST[k]})">${ST[k]?'An':'Aus'}</button></div>`,
+ch=(k,o)=>`<div style="padding:8px 0">${o.map(([v,l])=>`<button class="tag chip ${ST[k]===v?'on':''}" onclick="sset('${k}',${typeof v==='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
+return`<h1>Einstellungen</h1><h2>Tracking</h2><div class="card">${tg('gps','GPS-Tracking','Aus = keine GPS-Aufzeichnung möglich (Demo bleibt)')}${tg('auto','Automatische Aufzeichnung','Startet beim Öffnen der App automatisch')}${tg('ap','Automatische Pausenerkennung','Erkennt Stillstand &amp; Lift')}${tg('keep','Stille Schleife (Hintergrund)','Hält die Aufzeichnung bei gesperrtem Display aktiv – kann Spotify unterbrechen')}
+${S?`<div class="sb"><button class="btn o" onclick="pauseRec()">${S.paused?'Fortsetzen':'Pausieren'}</button><button class="btn r" onclick="stop()">Beenden</button></div><button class="btn o" onclick="resetRec()">Aktuelle Aufzeichnung zurücksetzen</button>`:`<button class="btn" onclick="start(false)">Tracking starten</button>`}</div>
+<h2>Anzeige</h2><div class="card"><div class="s">Design</div>${ch('th',[['dark','Dunkel'],['light','Hell']])}<div class="s">Einheiten</div>${ch('imp',[[false,'km/h · m · km'],[true,'mph · ft · mi']])}<div class="s">Kartenansicht</div>${ch('map',[['topo','Topo'],['osm','Straße'],['sat','Satellit']])}<div class="s">Standard-Zoom der Karte</div>${ch('zoom',[[12,'Weit'],[14,'Normal'],[16,'Nah']])}</div>
+<h2>Spotify</h2>${window.skSpSet?skSpSet():''}<h2>Daten</h2><div class="card"><div class="s">${hist.length} gespeicherte Skitage (automatisch beim Beenden)</div>${hist.map(h=>`<div class="row"><span>${ds(h.date)} · ${esc(h.area)}<div class="s">${f1(h.dist)} km · ${h.n} Abf.${h.demo?' · DEMO':''}</div></span><span><button class="tag" onclick="expDay(${h.id})">Export</button><button class="tag d" onclick="delDay(${h.id})">Löschen</button></span></div>`).join('')}
+<button class="btn o" onclick="exp()">Alle Daten exportieren (JSON)</button><div id="ex"></div><button class="btn r" onclick="resetAll()">Gesamte Statistik zurücksetzen</button></div>
+<h2>Allgemein</h2><div class="card">${tg('notif','Benachrichtigungen','Hinweis beim Speichern eines Skitags (nicht überall verfügbar)')}<div class="row"><span>Konto</span><button class="tag chip on" onclick="skAcc()">${window.SK_NAME?esc(window.SK_NAME):'Anmelden'}</button></div><div class="row"><span>Sprache</span><span><button class="tag chip ${window.SK_LANG==='de'?'on':''}" onclick="skSetLang('de')">Deutsch</button><button class="tag chip ${window.SK_LANG==='en'?'on':''}" onclick="skSetLang('en')">English</button></span></div><button class="btn o" onclick="resetSet()">Einstellungen zurücksetzen</button></div>`},
+map(){DM='map';return`<h1>Karte</h1>${detHTML()}<h2>Deine Strecken</h2><canvas id="map"></canvas><div class="card" style="margin-top:10px"><div class="s">Jede Abfahrt hat eine eigene Farbe · Lifte gestrichelt grau · Punkt = aktuelle Position · Höhen aus den Messdaten.</div></div>`},
+areas(){DM='areas';return`<h1>Skigebiete</h1><div id="euslot"></div>${detHTML()}<h2>Österreich</h2><canvas id="at" onclick="atTap(event)"></canvas><div class="card" style="margin-top:10px">${selR!=null?`<b style="font-size:18px">${RES[selR][0]}</b><div class="s">${RES[selR][3]} · ${RES[selR][1].toFixed(2)}° N, ${RES[selR][2].toFixed(2)}° O</div>`:'<div class="s">Tippe auf einen Punkt oder ein Skigebiet – danach siehst du Pisten &amp; Lifte im Tab Karte.</div>'}<div class="s" style="margin:6px 0">${RES.length} Skigebiete (Auswahl, nicht vollständig, Positionen gerundet) · Landesgrenze vereinfacht.</div><div>${RES.map((r,i)=>`<button class="tag" onclick="selR=${i};goRes(${i});scrollTo(0,0)">${r[0]}</button>`).join('')}</div></div>`},
+stats(){const L=!pts.length&&hist[0],c=L?null:allStats();const d=L?{dist:L.dist,desc:L.desc,asc:L.asc,n:L.n,vm:L.vmax,avgv:L.avgv,lg:L.longest,pk:L.peak,ad:L.runT/Math.max(1,L.n),sp:L.sp,al:L.al,al2:0}:{dist:c.dist/1000,desc:c.desc,asc:c.asc,n:c.n,vm:c.vmaxk,avgv:c.avgv,lg:c.longest,pk:c.peak,ad:c.avgDur,sp:pts.map(p=>p.spd*3.6),al:pts.map(p=>p.alt)};
+ if(!L&&!pts.length)return`<h1>Statistiken</h1><div class="card">Noch kein Skitag. Starte die Aufnahme oder den Demo-Tag.</div>`;
+ let cum=0;const cd=L?null:pts.map(p=>cum+=p.d/1000);return`<h1>${L?'Letzter Tag':'Aktueller Tag'}</h1><div class="grid">${kp(f1(d.dist),'km gesamt')}${kp(Math.round(d.desc),'Hm bergab')}${kp(d.n,'Abfahrten')}${kp(f1(d.vm,0),'km/h Max')}${kp(f1(d.avgv),'km/h Ø')}${kp(Math.round(d.lg)+' m','Längste Abfahrt')}${kp(d.pk,'Aktivste Stunde')}${kp(hm(d.ad),'Ø Abfahrtsdauer')}</div>
+<h2>Geschwindigkeit</h2><div class="card"><canvas id="c1"></canvas></div><h2>Höhenverlauf</h2><div class="card"><canvas id="c2"></canvas></div>${cd?`<h2>Distanz</h2><div class="card"><canvas id="c3"></canvas></div>`:''}
+<button class="btn o" onclick="share()">Zusammenfassung als Bild teilen</button>`},
+profil(){const T=hist.reduce((o,h)=>({d:o.d+h.dist,h:o.h+h.desc,n:o.n+h.n}),{d:0,h:0,n:0}),yr=hist.filter(h=>new Date(h.date).getFullYear()===new Date().getFullYear());
+ const best=(k,u)=>{const h=hist.reduce((m,x)=>(!m||x[k]>m[k])?x:m,null);return h?`${f1(h[k],k==='n'?0:1)} ${u} <span class="s">(${ds(h.date)})</span>`:'–'};
+ const ar={};hist.forEach(h=>{ar[h.area]=(ar[h.area]||0)+h.dist});const a=hist[0],b=hist[1];
+ return`<h1>Profil</h1><div class="grid">${kp(f1(T.d,0),'km gesamt')}${kp(Math.round(T.h).toLocaleString(window.SK_LANG||'de'),'Hm gesamt')}${kp(T.n,'Abfahrten')}${kp(hist.length,'Skitage')}</div>
+<h2>Rekorde-Ranking</h2><div class="card"><div class="row"><span>${ico('trophy')}Höchstgeschw.</span><b>${best('vmax','km/h')}</b></div><div class="row"><span>${ico('trophy')}Längste Distanz</span><b>${best('dist','km')}</b></div><div class="row"><span>${ico('trophy')}Meiste Abfahrten</span><b>${best('n','')}</b></div><div class="row"><span>${ico('trophy')}Meiste Höhenmeter</span><b>${best('desc','Hm')}</b></div></div>
+<h2>Jahresstatistik ${new Date().getFullYear()}</h2><div class="card">${yr.length} Tage · ${f1(yr.reduce((s,h)=>s+h.dist,0))} km · ${Math.round(yr.reduce((s,h)=>s+h.desc,0))} Hm</div>
+<h2>Skigebiete</h2><div class="card">${Object.entries(ar).map(([k,v])=>`<div class="row"><span>${k}</span><b>${f1(v)} km</b></div>`).join('')||'–'}</div>
+${b?`<h2>Vergleich letzte zwei Tage</h2><div class="card"><div class="row"><span></span><span class="s">${ds(a.date)} vs. ${ds(b.date)}</span></div>${[['dist','km'],['n',''],['desc','Hm'],['vmax','km/h']].map(([k,u])=>`<div class="row"><span>${k==='dist'?'Distanz':k==='n'?'Abfahrten':k==='desc'?'Höhenmeter':'Max-Tempo'}</span><b>${f1(a[k],k==='n'?0:1)} vs. ${f1(b[k],k==='n'?0:1)} ${u}</b></div>`).join('')}</div>`:''}
+<h2>Bestenliste <span class="tag d">DEMO</span></h2><div class="card">${[['Lena',212],['Du',T.d],['Max',171],['Sophie',98]].sort((x,y)=>y[1]-x[1]).map((r,i)=>`<div class="row"><span>${i+1}. ${r[0]}</span><b>${f1(r[1],0)} km</b></div>`).join('')}<div class="s">Freunde-Ranking braucht ein Server-Backend (Demo-Werte).</div></div>
+<h2>Skitage</h2>${hist.map(h=>`<div class="card"><b>${ds(h.date)} · ${h.area}</b> ${h.demo?'<span class="tag d">DEMO</span>':''}<div class="s">${f1(h.dist)} km · ${h.n} Abf. · ${Math.round(h.desc)} Hm · ${hm(h.tot)} h</div></div>`).join('')||'<div class="card s">Noch keine gespeicherten Tage.</div>'}
+<h2>Daten &amp; Datenschutz</h2><div class="card"><div class="s">Alle Daten liegen nur lokal in deinem Browser (offline nutzbar). Cloud-Sync ist nicht aktiv.</div><button class="btn o" onclick="exp()">Tracking-Daten exportieren (JSON)</button><div id="ex"></div></div>`}};
+function render(){const ic=p=>'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';const T=[['home',ic('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),'Home'],['track',ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>'),'Track'],['map',ic('<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'),'Karte'],['areas',ic(IC.mtn),'Gebiete'],['stats',ic('<path d="M5 20V11M12 20V4M19 20v-6"/>'),'Stats'],['profil',ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),'Profil'],['set',ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),'Optionen']];
+ $('#nav').innerHTML=T.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()"><i>${t[1]}</i>${t[2]}</button>`).join('');
+ $('#hold').appendChild($('#lm'));if(window.skEUpark)skEUpark();$('#v').innerHTML=V[tab]();if(tab==='track')initMap();if(tab==='areas'&&window.skEUshow)skEUshow();
+ if(tab==='map'||tab==='home')draw();if(tab==='map')drawDT();if(tab==='areas')drawAT();
+ if(tab==='stats'){const L=!pts.length&&hist[0];line($('#c1'),L?L.sp:pts.map(p=>p.spd*3.6),'#7fd8ff',' km/h');line($('#c2'),L?L.al:pts.map(p=>p.alt),'#ffffff',' m');if($('#c3')){let c=0;line($('#c3'),pts.map(p=>c+=p.d/1000),'#5be3a0',' km')}}}
+function exp(){const o=pts.length?{session:S,points:pts}:{history:hist};$('#ex').innerHTML=`<textarea readonly>${JSON.stringify(o)}</textarea><div class="s">Text markieren &amp; kopieren (Datei-Downloads sind in dieser Ansicht gesperrt).</div>`;try{navigator.clipboard.writeText(JSON.stringify(o))}catch(e){}}
+function share(){const L=!pts.length&&hist[0],c=L?null:calc(pts),d=L?L:{dist:c.dist/1000,n:c.n,desc:c.desc,vmax:c.vmaxk,avgv:c.avgv,area:area(pts[0]),date:pts[0].t};
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,1080,1350);g.fillStyle='#7fd8ff';g.font='bold 64px sans-serif';g.fillText('SkiTrack',70,130);g.fillStyle='#fff';g.font='36px sans-serif';g.fillText(d.area+' · '+ds(d.date),70,190);
+ [[f1(d.dist),'km'],[d.n,skT('Abfahrten')],[Math.round(d.desc),skT('Höhenmeter')],[f1(d.vmax,0),'km/h Max'],[f1(d.avgv),'km/h Ø']].forEach((r,i)=>{const y=330+i*180;g.fillStyle='#15171b';g.beginPath();g.roundRect(70,y-100,940,150,30);g.fill();g.fillStyle='#fff';g.font='bold 96px sans-serif';g.fillText(r[0],110,y+20);g.fillStyle='#7fd8ff';g.font='40px sans-serif';g.fillText(r[1],560,y+16)});
+ $('#ov').innerHTML='<p class="s">Bild lange drücken zum Speichern/Teilen · Tippen zum Schließen</p><img src="'+cv.toDataURL('image/png')+'">';$('#ov').style.display='block'}
+setInterval(()=>{if(!S||document.activeElement.tagName==='INPUT')return;if(tab==='track'){const g=$('#tgrid');if(g)g.innerHTML=tgrid();mapUpdate()}else if(tab==='home'||tab==='map'||tab==='stats')render()},1000);
+let _sv=0;
+function saveLive(force){if(!S)return;const n=Date.now();if(!force&&n-_sv<5000)return;_sv=n;LS('st_live',{S,cur,rc,pts:pts.map(p=>[p.t,+p.lat.toFixed(6),+p.lon.toFixed(6),+(+p.alt).toFixed(1),+(p.spd||0).toFixed(2),+(p.d||0).toFixed(1),p.st,p.rid])})}
+function gpsWatch(){watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;acc=c.accuracy;addFix({t:p.timestamp,lat:c.latitude,lon:c.longitude,alt:c.altitude!=null?c.altitude:(pts.length?pts[pts.length-1].alt:0),spd:c.speed,acc:c.accuracy})},e=>{acc='Fehler: '+(e.code==1?'Standortzugriff verweigert (Browser-/iOS-Einstellungen prüfen)':e.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
+/* Hintergrund-Trick: stille Audio-Schleife haelt die Seite waehrend der Aufzeichnung aktiv */
+let _ka=null;
+function skWav(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);const u=new Uint8Array(b);u.fill(128,44);let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return'data:audio/wav;base64,'+btoa(t)}
+function skKeep(on){
+ if(on&&!ST.keep)return;
+ if(!on){const a=_ka;_ka=null;if(a)try{a.pause()}catch(e){}try{if(navigator.mediaSession){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}catch(e){}return}
+ if(!_ka){_ka=new Audio(skWav());_ka.loop=true;_ka.setAttribute('playsinline','');_ka.addEventListener('pause',()=>{setTimeout(()=>{if(_ka&&S)_ka.play().catch(()=>{})},500)})}
+ const go=()=>_ka&&_ka.play().then(()=>{try{if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'SkiTrack',artist:'Aufzeichnung läuft'});navigator.mediaSession.playbackState='playing';['pause','stop'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,()=>{_ka&&_ka.play()})}catch(e){}})}}catch(e){}}).catch(()=>{const f=()=>{if(S&&_ka)go()};['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,f,{once:true,capture:true}))});
+ go()}
+async function resumeGps(){skKeep(1);try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}gpsWatch()}
+addEventListener('pagehide',()=>saveLive(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return saveLive(true);if(S&&S.gps&&_ka&&_ka.paused)_ka.play().catch(()=>{});if(S&&S.gps&&navigator.wakeLock&&!(wl&&!wl.released))navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})});
+document.addEventListener('DOMContentLoaded',()=>{if(typeof L!=='undefined'&&(tab==='track'||tab==='areas'))render()});
+const lv=LS('st_live');if(lv&&lv.pts&&lv.pts.length>8){pts=lv.pts.map(p=>Array.isArray(p)?{t:p[0],lat:p[1],lon:p[2],alt:p[3],spd:p[4],d:p[5],st:p[6],rid:p[7],acc:5}:p);cur=lv.cur||'rest';rc=lv.rc||0;S=null;if(lv.S&&!lv.S.demo&&ST.gps&&navigator.geolocation){S=lv.S;tab='track'}}
+render();if(S)resumeGps();loadW();detectLoc();if(ST.auto&&ST.gps&&!S)setTimeout(()=>start(false),600);
+</script><script>
+/* ===== Europa-Skigebiete: OSM/Overpass-Daten · IndexedDB-Cache · Leaflet-Karte · Filter · Favoriten ===== */
+(()=>{
+const CT=[['AT','Österreich',46.3,9.5,49.1,17.2],['DE','Deutschland',47.2,5.8,55.1,15.1],['CH','Schweiz',45.8,5.9,47.9,10.6],['FR','Frankreich',41.3,-5.2,51.2,9.7],['IT','Italien',36.5,6.6,47.1,18.6],['SI','Slowenien',45.4,13.3,46.9,16.7],['CZ','Tschechien',48.5,12,51.1,18.9],['SK','Slowakei',47.7,16.8,49.7,22.6],['PL','Polen',49,14.1,54.9,24.2],['NO','Norwegen',57.9,4.5,71.2,31.2],['SE','Schweden',55.3,11,69.1,24.2],['FI','Finnland',59.8,20.5,70.1,31.6],['ES','Spanien',35.9,-9.4,43.9,3.4],['AD','Andorra',42.4,1.4,42.7,1.8],['BG','Bulgarien',41.2,22.3,44.3,28.7],['RO','Rumänien',43.6,20.2,48.3,29.8],['RS','Serbien',42.2,18.8,46.2,23.1],['HR','Kroatien',42.3,13.4,46.6,19.5],['BA','Bosnien und Herzegowina',42.5,15.7,45.3,19.7],['ME','Montenegro',41.8,18.4,43.6,20.4],['MK','Nordmazedonien',40.8,20.4,42.4,23.1],['GR','Griechenland',34.8,19.3,41.8,28.3],['IS','Island',63.3,-24.6,66.6,-13.4],['GB','Vereinigtes Königreich',49.9,-8.7,60.9,1.8],['LI','Liechtenstein',47,9.45,47.3,9.65],['HU','Ungarn',45.7,16.1,48.6,22.9],['AL','Albanien',39.6,19.2,42.7,21.1],['XK','Kosovo',41.8,20,43.3,21.8],['UA','Ukraine',44.3,22.1,52.4,40.2],['PT','Portugal',36.9,-9.6,42.2,-6.1],['LV','Lettland',55.6,20.9,58.1,28.3],['LT','Litauen',53.9,20.9,56.5,26.9],['EE','Estland',57.5,21.7,59.7,28.2],['BE','Belgien',49.5,2.5,51.6,6.5],['LU','Luxemburg',49.4,5.7,50.2,6.6],['NL','Niederlande',50.7,3.3,53.6,7.3],['IE','Irland',51.4,-10.7,55.4,-5.9],['MD','Moldau',45.4,26.6,48.5,30.2],['BY','Belarus',51.2,23.1,56.2,32.8]];
+const CN={};CT.forEach(c=>CN[c[0]]=c[1]);
+const SZ={g:'groß',m:'mittel',s:'klein',u:'Größe unbekannt'},TTL=14*864e5,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const nc=navigator.connection,WIFI=!!nc&&(nc.type==='wifi'||nc.type==='ethernet'),SAVE=!!(nc&&nc.saveData);
+const DB=new Promise((r,j)=>{try{const q=indexedDB.open('skdb',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});
+const kvg=k=>DB.then(d=>new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})).catch(()=>null);
+const kvs=(k,v)=>DB.then(d=>new Promise(r=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>r(1);t.onerror=()=>r(0)})).catch(()=>0);
+let AR=RES.map((r,i)=>({id:'S'+i,n:r[0],c:'AT',la:r[1],lo:r[2],bb:null,nl:-1,pk:0,ok:0,seed:1})),CO={},Q=[],cur=null,run=0,busy=0,EM=null,lay=null,box=null,rn=null,tm=0,EO=null,NR=null,PF='',FV=LS('st_fav')||[];
+const FS={c:'',s:'',pk:0,l:0,fav:0},AUTO=()=>(WIFI&&!SAVE)||ls('st_euok')==='1';
+const dn=a=>a.n||'Unbenanntes Skigebiet',msg=t=>{const e=$('#euS');if(e)e.textContent=t};
+const sz=a=>{if(a.seed)return'u';const l=a.nl,k=a.pk||0;return l>=15||k>=60?'g':l>=5||k>=15?'m':'s'};
+const st=document.createElement('style');st.textContent='.skc{background:rgba(43,123,224,.92);color:#fff;border:2px solid #fff;border-radius:50%;text-align:center;font:700 12px sans-serif;box-shadow:0 1px 6px rgba(0,0,0,.4)}#skld{position:fixed;top:0;left:0;height:3px;width:100%;z-index:70;background:linear-gradient(90deg,transparent,#7fd8ff,transparent) -40% 0/40% 100% no-repeat;animation:skl 1.1s linear infinite;display:none;pointer-events:none}@keyframes skl{to{background-position:140% 0}}.eu select{background:var(--c2);color:var(--t);border:0;border-radius:10px;padding:8px;font-size:13px;max-width:100%}.eu input{background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:12px;font-size:15px;flex:1;min-width:0}';document.head.appendChild(st);
+const bar=document.createElement('div');bar.id='skld';document.body.appendChild(bar);
+const ld=d=>{busy=Math.max(0,busy+d);bar.style.display=busy?'block':'none'};
+/* --- Kartenkacheln: Cache-freundlich (CORS), nur sichtbare Kacheln, Fallback auf OSM --- */
+window.skTL=map=>{const b=BASE[ST.map]||BASE.topo,o={maxZoom:b[1],attribution:b[2],subdomains:'abc',crossOrigin:true,keepBuffer:3,updateWhenIdle:true,updateWhenZooming:false};let er=0;
+ const l=L.tileLayer(b[0],o).addTo(map);l.on('tileerror',()=>{if(++er===4&&ST.map!=='osm'){l.setUrl(BASE.osm[0]);msg('Kartenserver nicht erreichbar – Ersatzkarte aktiv.')}});return l};
+/* --- Datenquelle: Overpass (OSM) pro Land --- */
+const QQ=cc=>'[out:json][timeout:180];area["ISO3166-1"="'+cc+'"]->.a;(nwr["landuse"="winter_sports"](area.a);way["aerialway"~"^(gondola|cable_car|chair_lift|drag_lift|t-bar|j-bar|platter|magic_carpet|mixed_lift|rope_tow)$"](area.a););out tags bb qt;';
+const bbA=a=>(a.bb[2]-a.bb[0])*(a.bb[3]-a.bb[1]);
+function proc(cc,els){const A=[],Li=[];
+ els.forEach(e=>{const t=e.tags||{},b=e.bounds||(e.lat!=null?{minlat:e.lat,maxlat:e.lat,minlon:e.lon,maxlon:e.lon}:null);if(!b)return;const la=(b.minlat+b.maxlat)/2,lo=(b.minlon+b.maxlon)/2;
+  if(t.landuse==='winter_sports')A.push({id:cc+e.type[0]+e.id,n:t.name||'',c:cc,la:+la.toFixed(4),lo:+lo.toFixed(4),bb:[b.minlat,b.minlon,b.maxlat,b.maxlon].map(x=>+x.toFixed(4)),nl:0,pk:0,ok:0});else Li.push([la,lo])});
+ A.sort((a,b)=>bbA(b)-bbA(a));const K=[];
+ A.forEach(a=>{const p=K.find(k=>a.bb[0]>=k.bb[0]&&a.bb[1]>=k.bb[1]&&a.bb[2]<=k.bb[2]&&a.bb[3]<=k.bb[3]&&(!a.n||!k.n||a.n===k.n));if(p){if(!p.n&&a.n)p.n=a.n}else K.push(a)});
+ const O=[];Li.forEach(p=>{let best=null;K.forEach(k=>{if(p[0]>=k.bb[0]&&p[0]<=k.bb[2]&&p[1]>=k.bb[1]&&p[1]<=k.bb[3]&&(!best||bbA(k)<bbA(best)))best=k});if(best)best.nl++;else O.push(p)});
+ const g={};O.forEach(p=>{const k=Math.floor(p[0]/.04)+','+Math.floor(p[1]/.06);(g[k]=g[k]||[]).push(p)});const seen={};
+ Object.keys(g).forEach(k=>{if(seen[k])return;const s=[k],m=[];seen[k]=1;while(s.length){const c=s.pop();m.push(...g[c]);const[i,j]=c.split(',').map(Number);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const n=(i+a)+','+(j+b);if(g[n]&&!seen[n]){seen[n]=1;s.push(n)}}}
+  const la=m.reduce((s,p)=>s+p[0],0)/m.length,lo=m.reduce((s,p)=>s+p[1],0)/m.length;K.push({id:cc+'L'+k.replace(/-/g,'m').replace(',','_'),n:'',c:cc,la:+la.toFixed(4),lo:+lo.toFixed(4),bb:[Math.min(...m.map(p=>p[0])),Math.min(...m.map(p=>p[1])),Math.max(...m.map(p=>p[0])),Math.max(...m.map(p=>p[1]))].map(x=>+x.toFixed(4)),nl:m.length,pk:0,ok:0,lf:1})});
+ return K}
+const setC=(cc,a)=>{AR=AR.filter(x=>x.c!==cc);a.forEach(x=>AR.push(x))};
+async function load(cc){ld(1);cur=cc;const old={};AR.forEach(a=>{if(a.c===cc)old[a.id]=a});
+ try{let d=null,er;for(const u of OV){try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),170000),r=await fetch(u,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'data='+encodeURIComponent(QQ(cc))});clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);d=await r.json();if(!d.elements||(d.remark&&/error|timed out/i.test(d.remark)))throw new Error('unvollständige Antwort');break}catch(e){er=e;d=null}}
+  if(!d)throw er;const a=proc(cc,d.elements);a.forEach(x=>{const o=old[x.id];if(o&&o.ok){x.pk=o.pk;x.nl=o.nl;x.np=o.np;x.ok=1}});setC(cc,a);CO[cc]={t:Date.now()};await kvs('cc:'+cc,{t:CO[cc].t,a})}
+ catch(e){CO[cc]=Object.assign(CO[cc]||{},{err:String(e.message||e),et:Date.now()})}
+ cur=null;ld(-1);upd();draw()}
+async function pump(){if(run)return;run=1;while(Q.length){await load(Q.shift());await sleep(1500)}run=0}
+function enq(cc,front,force){const c=CO[cc];if(cc===cur||Q.includes(cc))return;if(c&&c.t&&Date.now()-c.t<TTL&&!force)return;if(c&&c.err&&!force&&Date.now()-(c.et||0)<6e5)return;front?Q.unshift(cc):Q.push(cc);pump()}
+async function pfTiles(){const b=BASE[ST.map]||BASE.topo,T=[],X=(lo,z)=>Math.floor((lo+180)/360*2**z),Y=(la,z)=>{const s=Math.sin(la*Math.PI/180);return Math.floor((.5-Math.log((1+s)/(1-s))/(4*Math.PI))*2**z)};
+ for(let z=3;z<=6;z++)for(let x=X(-25,z);x<=X(45,z);x++)for(let y=Y(72,z);y<=Y(34,z);y++)T.push([z,x,y]);
+ const tot=T.length;let n=0;PF='Karten 0/'+tot;upd();ld(1);
+ const w=async()=>{while(T.length){const[z,x,y]=T.pop();try{await fetch(b[0].replace('{s}','abc'[(x+y)%3]).replace('{z}',z).replace('{x}',x).replace('{y}',y),{mode:'cors'})}catch(e){}if(++n%12===0){PF='Karten '+n+'/'+tot;upd()}}};
+ await Promise.all([w(),w(),w()]);PF='';ls('st_pf',String(Date.now()));ld(-1);upd()}
+/* --- Karte --- */
+function filt(){const q=FS;return AR.filter(a=>!(q.c&&a.c!==q.c)&&!(q.s&&sz(a)!==q.s)&&!(q.l&&!(a.nl>=q.l))&&!(q.pk&&!(a.pk>=q.pk))&&!(q.fav&&!FV.includes(a.id)))}
+const COL={g:'#e5383b',m:'#2b7fe0',s:'#35c8b4',u:'#8b93a1'};
+function draw(){if(!EM||!$('#eum'))return;const z=EM.getZoom(),b=EM.getBounds().pad(.25);lay.clearLayers();const v=filt().filter(a=>b.contains([a.la,a.lo]));
+ const mk=a=>{const s=sz(a),f=FV.includes(a.id);return L.circleMarker([a.la,a.lo],{renderer:rn,radius:s==='g'?9:s==='m'?7:5,color:f?'#ffd166':'#fff',weight:f?3:1.5,fillColor:COL[s],fillOpacity:.95}).on('click',()=>pop(a))};
+ if(z>=10||v.length<=80){v.slice(0,1500).forEach(a=>mk(a).addTo(lay));return}
+ const G={},cs=z<6?90:64;v.forEach(a=>{const p=EM.project([a.la,a.lo],z),k=Math.floor(p.x/cs)+'_'+Math.floor(p.y/cs);(G[k]=G[k]||[]).push(a)});
+ Object.values(G).forEach(g=>{if(g.length===1)return mk(g[0]).addTo(lay);const n=g.length,s=n>99?46:n>20?38:30,la=g.reduce((t,a)=>t+a.la,0)/n,lo=g.reduce((t,a)=>t+a.lo,0)/n;
+  L.marker([la,lo],{icon:L.divIcon({className:'',html:'<div class="skc" style="width:'+s+'px;height:'+s+'px;line-height:'+(s-4)+'px">'+n+'</div>',iconSize:[s,s]})}).on('click',()=>EM.fitBounds(L.latLngBounds(g.map(a=>[a.la,a.lo])).pad(.3),{maxZoom:12})).addTo(lay)})}
+function onMove(){draw();if(!AUTO()||!navigator.onLine||EM.getZoom()<5)return;const b=EM.getBounds(),N=b.getNorth(),S=b.getSouth(),E=b.getEast(),W=b.getWest();CT.forEach(c=>{if(!(c[2]>N||c[4]<S||c[3]>E||c[5]<W))enq(c[0],true)})}
+function pop(a){const f=FV.includes(a.id),s=sz(a),bt='flex:1;border:0;border-radius:8px;padding:9px;font-weight:700;color:#fff;background:';
+ L.popup().setLatLng([a.la,a.lo]).setContent('<div style="min-width:200px;color:#111"><b>'+esc(dn(a))+'</b><br>'+esc(CN[a.c]||a.c)+' · '+SZ[s]+'<br>Höhe: <span id="eh" data-i="'+a.id+'">…</span><br>Lifte: '+(a.nl<0?'–':a.nl+(a.ok?'':' (OSM, evtl. unvollständig)'))+'<br>Pisten-km: '+(a.pk?a.pk:'– (wird beim Laden der Pisten berechnet)')+'<br><small>'+(a.ok?'Bestätigt (OSM-Detaildaten)':'Unvollständig – nur Lage'+(a.seed?' aus der App-Auswahlliste':'/Lifte aus OSM'))+'</small><div style="display:flex;gap:6px;margin-top:8px"><button style="'+bt+'#0b7bd1" onclick="skEU.open(\''+a.id+'\')">Pisten &amp; Lifte</button><button style="'+bt+'#8a6d00" onclick="skEU.fav(\''+a.id+'\')">'+(f?'★':'☆')+' Favorit</button></div></div>').openOn(EM);elev(a)}
+async function elev(a){const k='el:'+a.id;let v=await kvg(k);if(v==null){try{const r=await fetch('https://api.open-meteo.com/v1/elevation?latitude='+a.la+'&longitude='+a.lo);v=(await r.json()).elevation[0];kvs(k,v)}catch(e){v=null}}const e=document.getElementById('eh');if(e&&e.dataset.i===a.id)e.textContent=v==null?'–':'ca. '+Math.round(v)+' m (Gelände, Zentrum)'}
+const byId=id=>AR.find(a=>a.id===id);
+window.skDet=D=>{const a=EO;if(!a||D.status!=='ok'||D.name!==dn(a))return;a.nl=D.lifts.length;a.np=D.pistes.length;a.pk=+(D.pistes.reduce((s,p)=>s+p.l,0)/1000).toFixed(1);a.ok=1;if(CO[a.c]&&CO[a.c].t)kvs('cc:'+a.c,{t:CO[a.c].t,a:AR.filter(x=>x.c===a.c)})};
+const api={
+ open(id){const a=byId(id);if(!a)return;EO=a;tab='map';if(a.bb){const p=.004;loadBB(dn(a),[a.bb[0]-p,a.bb[1]-p,a.bb[2]+p,a.bb[3]+p],'e_'+a.id,null)}else loadDet(a.la,a.lo,dn(a),7000)},
+ fav(id){FV=FV.includes(id)?FV.filter(x=>x!==id):FV.concat(id);LS('st_fav',FV);const a=byId(id);draw();upd();if(a)pop(a)},
+ go(id){const a=byId(id);if(!a)return;EM.setView([a.la,a.lo],Math.max(EM.getZoom(),12));pop(a)},
+ ctry(c){const k=CT.find(x=>x[0]===c);if(!k)return;EM.fitBounds([[k[2],k[3]],[k[4],k[5]]]);if(AUTO())enq(c,true,true)},
+ eu(){EM.fitBounds([[34,-12],[71,32]])},
+ near(){if(!navigator.geolocation)return msg('Kein GPS in diesem Browser.');navigator.geolocation.getCurrentPosition(p=>{NR=[p.coords.latitude,p.coords.longitude];EM.flyTo(NR,9);nearL()},()=>msg('Kein Standort verfügbar.'),{timeout:15000,maximumAge:60000})},
+ visible(){ls('st_euok','1');onMove();upd()},
+ all(){ls('st_euok','1');CT.forEach(c=>enq(c[0],false,true));pfTiles()},
+ async geo(){const q=($('#euq').value||'').trim();if(!q)return;try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q)),j=await r.json();if(!j.length)return msg('Ort nicht gefunden.');const b=j[0].boundingbox.map(Number);EM.fitBounds([[b[0],b[2]],[b[1],b[3]]])}catch(e){msg('Suche nicht möglich. Das klappt nur mit Internet.')}}};
+window.skEU=api;
+function nearL(){const R=$('#euN');if(!R||!NR)return;const me={lat:NR[0],lon:NR[1]};R.innerHTML='<div class="s">In deiner Nähe:</div>'+filt().map(a=>[a,hav(me,{lat:a.la,lon:a.lo})]).sort((x,y)=>x[1]-y[1]).slice(0,8).map(([a,d])=>'<button class="tag" onclick="skEU.go(\''+a.id+'\')">'+esc(dn(a))+' · '+Math.round(d/1000)+' km</button>').join('')}
+function srch(){const q=($('#euq').value||'').trim().toLowerCase(),R=$('#euR');if(q.length<2){R.innerHTML='';return}
+ const cs=CT.filter(c=>c[1].toLowerCase().includes(q)||c[0].toLowerCase()===q),as=AR.filter(a=>a.n&&a.n.toLowerCase().includes(q)).slice(0,25);
+ R.innerHTML=cs.map(c=>'<button class="tag" onclick="skEU.ctry(\''+c[0]+'\')">🌍 '+esc(c[1])+'</button>').join('')+as.map(a=>'<button class="tag" onclick="skEU.go(\''+a.id+'\')">'+esc(a.n)+' · '+a.c+'</button>').join('')+(cs.length||as.length?'':'<span class="s">Nichts in der Datenbank. </span><button class="tag d" onclick="skEU.geo()">Ort/Region über OpenStreetMap suchen</button>')}
+function upd(){const e=$('#euS');if(!e)return;const n=CT.filter(c=>CO[c[0]]&&CO[c[0]].t).length,er=CT.filter(c=>CO[c[0]]&&CO[c[0]].err&&!CO[c[0]].t).length,T=Math.max(0,...Object.values(CO).map(c=>c.t||0));
+ e.innerHTML=filt().length+' von '+AR.length+' Skigebieten · Länder geladen: '+n+'/'+CT.length+(er?' · '+er+' nicht erreichbar':'')+(busy?' · lädt …':'')+(PF?' · '+PF:'')+'<br>Quelle: © OpenStreetMap-Mitwirkende (ODbL)'+(T?' · Stand '+new Date(T).toLocaleDateString('de-DE'):' · noch keine Länderdaten (Auswahlliste der App)')+(AUTO()?'':'<br>Mobilfunk/unbekannt: Daten werden nur nach Tippen geladen.')}
+const opt=(a,c)=>a.map(([v,l])=>'<option value="'+v+'"'+(String(c)===String(v)?' selected':'')+'>'+l+'</option>').join('');
+function panel(){return '<div class="card eu"><div style="display:flex;gap:8px"><input id="euq" placeholder="Skigebiet, Land oder Region suchen …"><button class="btn" style="width:auto;margin:0;padding:0 16px" id="eub">Suchen</button></div><div id="euR" style="margin-top:4px"></div>'+
+ '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px"><select data-f="c">'+opt([['','Alle Länder']].concat(CT.map(c=>[c[0],c[1]]).sort((a,b)=>a[1].localeCompare(b[1],'de'))),FS.c)+'</select><select data-f="s">'+opt([['','Jede Größe'],['g','Groß'],['m','Mittel'],['s','Klein']],FS.s)+'</select><select data-f="pk">'+opt([[0,'Pisten-km: alle'],[10,'≥ 10 km'],[50,'≥ 50 km'],[100,'≥ 100 km'],[200,'≥ 200 km']],FS.pk)+'</select><select data-f="l">'+opt([[0,'Lifte: alle'],[1,'≥ 1'],[5,'≥ 5'],[10,'≥ 10'],[25,'≥ 25']],FS.l)+'</select></div>'+
+ '<div style="margin-top:6px"><button class="tag chip '+(FS.fav?'on':'')+'" id="euf">★ Favoriten ('+FV.length+')</button><button class="tag chip" onclick="skEU.near()">📍 In der Nähe</button><button class="tag chip" onclick="skEU.eu()">🌍 Ganz Europa</button></div><div id="euN"></div>'+
+ '<div class="s" id="euS" style="margin-top:8px"></div><div class="s" style="margin-top:4px">Pisten-km-Filter gilt nur für Gebiete, deren Pisten schon geladen wurden. ● groß ● mittel ● klein ● unbekannt</div>'+
+ '<button class="btn o sm" onclick="skEU.visible()">Sichtbare Länder laden</button><button class="btn o sm" onclick="skEU.all()">Alles laden + Europa-Karte offline sichern (WLAN empfohlen)</button></div><div id="eumh"></div>'}
+function ensure(){if(EM)return;box=document.createElement('div');box.id='eum';box.style.cssText='height:max(56vh,340px);border-radius:18px;overflow:hidden;margin:10px 0;background:#1a2026;position:relative;z-index:0';$('#hold').appendChild(box);
+ rn=L.canvas({padding:.4});EM=L.map(box,{preferCanvas:true,minZoom:3,maxZoom:17}).setView([49,12],4);skTL(EM);lay=L.layerGroup().addTo(EM);EM.on('moveend',()=>{clearTimeout(tm);tm=setTimeout(onMove,150)})}
+window.skEUpark=()=>{if(box)$('#hold').appendChild(box)};
+window.skEUshow=()=>{const s=$('#euslot');if(!s)return;if(typeof L==='undefined'){s.innerHTML='<div class="card s">Karte nicht verfügbar: Leaflet konnte nicht geladen werden. Bitte Internetverbindung prüfen und neu laden.</div>';return}
+ ensure();s.innerHTML=panel();$('#eumh').appendChild(box);
+ s.querySelectorAll('select[data-f]').forEach(e=>e.onchange=()=>{const f=e.dataset.f;FS[f]=(f==='c'||f==='s')?e.value:+e.value;draw();upd();nearL()});
+ $('#euf').onclick=()=>{FS.fav=FS.fav?0:1;skEUshow()};$('#eub').onclick=srch;let t2=0;$('#euq').oninput=()=>{clearTimeout(t2);t2=setTimeout(srch,250)};$('#euq').onkeydown=e=>{if(e.key==='Enter')srch()};
+ setTimeout(()=>{EM.invalidateSize();draw();upd();nearL()},50)};
+/* --- Start: erst Cache (sofort), dann Aktualisierung im Hintergrund --- */
+(async()=>{for(const c of CT){const d=await kvg('cc:'+c[0]);if(d&&d.a){CO[c[0]]={t:d.t};setC(c[0],d.a)}}upd();draw();
+ if(!navigator.onLine)return;
+ const go=()=>{if(WIFI&&!SAVE){CT.forEach(c=>enq(c[0]));if(!ls('st_pf'))pfTiles()}else CT.forEach(c=>{if(CO[c[0]]&&CO[c[0]].t)enq(c[0])})};
+ setTimeout(()=>{if(typeof S!=='undefined'&&S)return;(window.requestIdleCallback||(f=>f()))(go)},20000)})();
+})();
+</script>
+<script>
+/* ===== Spotify-Fernbedienung (OAuth PKCE, nur Client-ID, kein Secret) ===== */
+(()=>{
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const A='https://accounts.spotify.com',P='https://api.spotify.com/v1',RU=()=>location.origin+location.pathname;
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let T=null,NP=null,msg='',PL=null,DID=null,PLS=[],SH=0;try{T=JSON.parse(ls('st_sp_t'))}catch(e){}
+const cid=()=>(ls('st_sp_cid')||'').trim(),rr=()=>{try{render()}catch(e){}};
+const sv=j=>{T={a:j.access_token,r:j.refresh_token||(T&&T.r),s:j.scope||(T&&T.s)||'',e:Date.now()+(j.expires_in||3600)*1000-60000};ls('st_sp_t',JSON.stringify(T))};
+async function tok(o){const r=await fetch(A+'/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(o)}),j=await r.json();if(!j.access_token)throw new Error(j.error_description||j.error||'Fehler');sv(j)}
+async function api(p,m,b){if(!T)return{};try{if(Date.now()>T.e)await tok({client_id:cid(),grant_type:'refresh_token',refresh_token:T.r});
+ const r=await fetch(P+p,{method:m||'GET',headers:Object.assign({Authorization:'Bearer '+T.a},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined});if(r.status===204||r.status===202)return{};
+ if(r.status===404)return{err:'Kein aktives Gerät: öffne die Spotify-App und starte einmal einen Titel.'};if(r.status===403)return{err:'Spotify Premium nötig.'};
+ if(r.status===401){T=null;ls('st_sp_t','null');return{err:'Sitzung abgelaufen – bitte neu verbinden.'}}return r.ok?await r.json():{err:'Spotify-Fehler '+r.status}}catch(e){return{err:'Spotify nicht erreichbar.'}}}
+const html=()=>{if(!T)return'';const t=NP&&NP.item,ar=t?(t.artists||[{name:t.show?t.show.name:''}]).map(a=>a.name).join(', '):'';
+ return'<div class="card" style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t?t.name:'Spotify')+'</div><div class="s" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(msg||ar||'Nichts läuft')+'</div></div><button class="tag chip" onclick="skSp.c(\'previous\')">⏮</button><button class="tag chip on" onclick="skSp.pp()">'+(NP&&NP.is_playing?'⏸':'▶')+'</button><button class="tag chip" onclick="skSp.c(\'next\')">⏭</button><button class="tag chip" onclick="skSp.pl()">☰</button></div>'+(SH&&PLS.length?'<div class="card">'+PLS.map((p,i)=>'<button class="tag" onclick="skSp.play('+i+')">'+esc(p.name)+'</button>').join('')+'</div>':'')};
+const draw=()=>{const e=$('#spp');if(e)e.innerHTML=html()};
+async function poll(){if(!T||document.hidden)return;const r=await api('/me/player');msg=r.err||'';if(!r.err)NP=r.item?r:null;draw()}
+window.skSpHTML=()=>{if(T)setTimeout(poll,50);return html()};
+window.skSpSet=()=>'<div class="card">'+(T?'<div class="row"><span>Spotify</span><b style="color:var(--g)">Verbunden</b></div><button class="btn o" onclick="skSp.web()">'+(PL?'Spotify spielt in der App':'Spotify in der App abspielen (Premium)')+'</button><button class="btn o" onclick="skSp.out()">Trennen</button>'+(T.s&&T.s.indexOf('streaming')<0?'<div class="s" style="color:var(--y);margin-top:6px">Neue Berechtigungen nötig: bitte trennen und neu verbinden.</div>':''):'<div class="s">1. Auf developer.spotify.com eine App anlegen und diese Redirect-URI eintragen:<br><b style="word-break:break-all;color:var(--t)">'+esc(RU())+'</b><br>2. Dein Konto unter „User Management“ der App eintragen<br>3. Client-ID hier einfügen:</div><input value="'+esc(cid())+'" oninput="localStorage.setItem(\'st_sp_cid\',this.value)" placeholder="Client-ID" style="width:100%;margin-top:8px;background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:12px;font-size:15px"><button class="btn" onclick="skSp.in()">Mit Spotify verbinden</button>')+(msg?'<div class="s" style="margin-top:6px">'+esc(msg)+'</div>':'')+'</div>';
+function initWeb(){if(PL||!T)return;
+ const go=()=>{PL=new Spotify.Player({name:'SkiTrack',volume:.8,getOAuthToken:async cb=>{if(Date.now()>T.e)try{await tok({client_id:cid(),grant_type:'refresh_token',refresh_token:T.r})}catch(e){}cb(T.a)}});
+  PL.addListener('ready',({device_id})=>{DID=device_id;msg='';api('/me/player','PUT',{device_ids:[device_id],play:false}).then(()=>setTimeout(poll,800))});PL.addListener('not_ready',()=>{DID=null});
+  ['initialization_error','authentication_error','account_error','playback_error'].forEach(e=>PL.addListener(e,x=>{msg=e==='initialization_error'?'Dieser Browser wird vom Spotify-Player nicht unterstützt (z. B. iPhone).':e==='account_error'?'Spotify Premium nötig.':e==='authentication_error'?'Bitte trennen und neu verbinden.':x.message;draw()}));PL.connect()};
+ if(window.Spotify)go();else{window.onSpotifyWebPlaybackSDKReady=go;const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(s)}}
+window.skSp={
+ async in(){const c=cid();if(!c){msg='Bitte zuerst die Client-ID eintragen.';return rr()}const v=b64(crypto.getRandomValues(new Uint8Array(48))),ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));ls('st_sp_v',v);
+  location.href=A+'/authorize?'+new URLSearchParams({client_id:c,response_type:'code',redirect_uri:RU(),code_challenge_method:'S256',code_challenge:ch,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing streaming user-read-email user-read-private playlist-read-private'})},
+ web(){ls('st_sp_web','1');try{PL&&PL.activateElement()}catch(e){}initWeb();msg=PL?'':'Player wird gestartet …';rr()},
+ async pl(){SH=!SH;if(SH&&!PLS.length){const r=await api('/me/playlists?limit=20');PLS=r.items||[];if(r.err)msg=r.err}draw()},
+ async play(i){try{PL&&PL.activateElement()}catch(e){}const r=await api('/me/player/play'+(DID?'?device_id='+DID:''),'PUT',{context_uri:PLS[i].uri});msg=r.err||'';SH=0;setTimeout(poll,900);draw()},
+ out(){T=null;NP=null;ls('st_sp_t','null');rr()},
+ async pp(){const pl=NP&&NP.is_playing;try{PL&&PL.activateElement()}catch(e){}const r=await api('/me/player/'+(pl?'pause':'play')+(DID&&!pl?'?device_id='+DID:''),'PUT');msg=r.err||'';setTimeout(poll,700);draw()},
+ async c(x){const r=await api('/me/player/'+x,'POST');msg=r.err||'';setTimeout(poll,900);draw()}};
+(async()=>{const q=new URLSearchParams(location.search),code=q.get('code'),er=q.get('error');if(!code&&!er)return;history.replaceState(null,'',location.pathname+location.hash);
+ if(er){msg='Spotify: '+er;return}
+ try{await tok({client_id:cid(),grant_type:'authorization_code',code,redirect_uri:RU(),code_verifier:ls('st_sp_v')||''});msg=''}catch(e){msg='Anmeldung fehlgeschlagen: '+e.message}rr()})();
+if(T&&ls('st_sp_web')==='1')setTimeout(initWeb,1500);
+setInterval(()=>{if(typeof tab!=='undefined'&&tab==='track')poll()},5000);
+})();
+</script>
+<div id="ia"></div>
+<script>
+/* PWA: Installations-Popup, lokale Speicherung (persistent + IndexedDB-Sicherung), Offline-Cache */
+(()=>{
+const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// App-Icon (wird im Browser gezeichnet, keine Extra-Datei nötig)
+const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');
+g.fillStyle='#000';g.fillRect(0,0,512,512);g.strokeStyle='#7fd8ff';g.lineWidth=38;g.lineCap=g.lineJoin='round';
+g.beginPath();g.moveTo(90,396);g.lineTo(208,168);g.lineTo(280,300);g.lineTo(338,222);g.lineTo(422,396);g.stroke();
+const icon=cv.toDataURL('image/png');
+const lk=(rel,href)=>{const l=document.createElement('link');l.rel=rel;l.href=href;document.head.appendChild(l)};
+lk('apple-touch-icon',icon);
+try{lk('manifest',URL.createObjectURL(new Blob([JSON.stringify({name:'SkiTrack',short_name:'SkiTrack',start_url:location.href.split('#')[0],display:'standalone',orientation:'portrait',background_color:'#000000',theme_color:'#000000',icons:[{src:icon,sizes:'512x512',type:'image/png',purpose:'any'}]})],{type:'application/manifest+json'})))}catch(e){}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Daten nur lokal: Speicher als "persistent" anfordern, damit der Browser ihn nicht automatisch löscht
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+// Zusätzliche lokale Sicherung in IndexedDB (falls localStorage vom System geleert wird)
+const K=['st_hist','st_set','st_live'];let db=null;
+const idb=()=>db||(db=new Promise((res,rej)=>{const r=indexedDB.open('skitrack',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+const kv=(m,k,v)=>idb().then(d=>new Promise((res,rej)=>{const s=d.transaction('kv',m==='r'?'readonly':'readwrite').objectStore('kv'),q=m==='r'?s.get(k):s.put(v,k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}));
+(async()=>{try{
+ const U=window.SK_USER||'_guest';
+ if(ls('sk_users')===null){const v=await kv('r','sk_users');if(v!=null&&!sessionStorage.getItem('sk_rl1')){sessionStorage.setItem('sk_rl1','1');ls('sk_users',v);location.reload();return}}
+ if(ls('st_hist')===null){let back=false;for(const k of K){const v=await kv('r',U+':'+k);if(v!=null&&v!=='null'){ls(k,v);back=true}}if(ls('st_hist')===null)ls('st_hist','[]');if(back&&!sessionStorage.getItem('sk_rl2')){sessionStorage.setItem('sk_rl2','1');location.reload();return}}
+ const last={};setInterval(()=>{if(window.SK_DEAD)return;[['sk_users','sk_users']].concat(K.map(k=>[k,U+':'+k])).forEach(([k,n])=>{const v=ls(k);if(v!==null&&v!==last[n]){last[n]=v;kv('w',n,v).catch(()=>{})}})},4000);
+}catch(e){}})();
+
+// Popup "Zum Startbildschirm hinzufügen"
+let dp=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const shareIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+function hide(snooze){const e=document.getElementById('ia');if(e)e.style.display='none';if(snooze)ls('sk_ia',String(Date.now()))}
+function show(){
+ if(standalone()||window.top!==window||document.getElementById('ia').style.display==='flex')return;
+ if(Date.now()-(+ls('sk_ia')||0)<3*864e5)return;
+ const e=document.getElementById('ia');
+ const how=dp?'':ios?`<div class="stp">1. Tippe unten in Safari auf <b>Teilen</b> ${shareIc}<br>2. Wähle <b>„Zum Home-Bildschirm“</b><br>3. Tippe auf <b>„Hinzufügen“</b></div>`:`<div class="stp">Öffne das Browser-Menü (⋮) und wähle <b>„Zum Startbildschirm hinzufügen“</b> bzw. <b>„App installieren“</b>.</div>`;
+ e.innerHTML=`<div class="sh"><img src="${icon}" alt=""><h3>SkiTrack installieren</h3><p>Zum Startbildschirm hinzufügen – läuft wie eine App, auch offline. Alle Daten bleiben nur lokal auf deinem Gerät.</p>${how}${dp?'<button class="btn" id="iab">Zum Startbildschirm hinzufügen</button>':''}<button class="btn o" id="ial">Später</button></div>`;
+ e.style.display='flex';
+ document.getElementById('ial').onclick=()=>hide(true);
+ const b=document.getElementById('iab');if(b)b.onclick=async()=>{try{dp.prompt();await dp.userChoice}catch(x){}dp=null;hide(true)};
+}
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();dp=ev;setTimeout(show,300)});
+addEventListener('appinstalled',()=>hide(false));
+addEventListener('load',()=>setTimeout(()=>{if(!dp&&(ios||/android|mobile/i.test(navigator.userAgent)))show()},1500));
+})();
+</script>
+</body></html>
