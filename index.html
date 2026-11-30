@@ -829,7 +829,7 @@ addEventListener('load',()=>setTimeout(()=>{if(!dp&&(ios||/android|mobile/i.test
  const get=(k,d='')=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
  // Email account: Supabase magic-link authentication. Credentials are project-specific and remain in this browser.
  const localAccount=window.skAcc; window.skLocalAcc=localAccount; let sb=null, sbReady=false, authUser=null, syncTimer=0;
- const cfg=()=>({url:get('sk_sb_url').trim().replace(/\/$/,''),key:get('sk_sb_key').trim()});
+ const cfg=()=>({url:get('sk_sb_url','https://wgsaaxgwljbdwqcwwlhk.supabase.co').trim().replace(/\/$/,''),key:get('sk_sb_key','sb_publishable__BMWgKo6DwGdTeIwDE6ZCg_PKMtBhIL').trim()});
  async function loadSdk(){if(window.supabase)return true;return new Promise(resolve=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';sc.onload=()=>resolve(!!window.supabase);sc.onerror=()=>resolve(false);document.head.appendChild(sc)})}
  async function initSb(){const c=cfg();if(!c.url||!c.key)return false;if(!await loadSdk())throw Error('Supabase-Bibliothek konnte nicht geladen werden.');if(!sb||sb.supabaseUrl!==c.url)sb=window.supabase.createClient(c.url,c.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});sbReady=true;const {data}=await sb.auth.getSession();authUser=data.session?.user||null;sb.auth.onAuthStateChange((_e,session)=>{authUser=session?.user||null;if(authUser)setTimeout(syncCloud,700);paintAccountButton()});return true}
  function snapshot(){const o={};['st_hist','st_set','st_live','st_fav'].forEach(k=>{try{const v=localStorage.getItem(k);if(v!==null)o[k]=JSON.parse(v)}catch(e){}});return o}
