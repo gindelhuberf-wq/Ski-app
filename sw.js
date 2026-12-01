@@ -1,5 +1,5 @@
 /* SkiTrack app-shell cache. Geolocation/background tracking is intentionally not run by a service worker. */
-const CACHE_NAME = 'skitrack-shell-v3.3.0';
+const CACHE_NAME = 'skitrack-shell-v3.4.0';
 const APP_FILES = ['./', './index.html'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
