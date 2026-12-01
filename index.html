@@ -416,9 +416,9 @@ function tileImage(z,x,y,onload){
  const key=z+'/'+x+'/'+y;let item=TILE_IMG.get(key);
  if(item){if(item.ready){onload&&onload(item.img)}else if(onload)item.waiters.push(onload);return item.img}
  const img=new Image();item={img,ready:false,waiters:onload?[onload]:[]};TILE_IMG.set(key,item);
- img.decoding='async';img.crossOrigin='anonymous';
+ img.decoding='async';img.crossOrigin='anonymous';item.fallback=false;
  img.onload=async()=>{try{if(img.decode)await img.decode()}catch(e){}item.ready=true;const q=item.waiters.splice(0);q.forEach(fn=>{try{fn(img)}catch(e){}})};
- img.onerror=()=>{TILE_IMG.delete(key)};
+ img.onerror=()=>{if(!item.fallback){item.fallback=true;img.src='https://tile.openstreetmap.org/'+key+'.png';return}TILE_IMG.delete(key)};
  img.src='https://'+['a','b','c'][(x+y)%3]+'.tile.opentopomap.org/'+key+'.png';return img;
 }
 /* ---------- Österreich-Karte ---------- */
@@ -470,11 +470,11 @@ async function loadBB(name,q,key,fr){try{let rr=JSON.parse(localStorage.getItem(
   if(!j.length)DET={name,status:'Keine Pisten oder Lifte in OpenStreetMap gefunden.',fr,rt:[name,q,key,fr]};else DET={name,pistes,lifts,b,bb:fr!=null?q:[b[0]-.003,b[1]-.004,b[2]+.003,b[3]+.004],status:'ok',fr};if(window.skDet)skDet(DET)
  }catch(e){if(tk!==detTok)return;DET={name,status:'Laden nicht möglich. Das klappt nur mit Internet, z. B. in der heruntergeladenen Version ('+esc(e.message)+').',fr,rt:[name,q,key,fr]}}
  render()}
-function loadFR(i){curR=i;const r=FR[i];loadBB(r.n,r.b,r.id,i)}
-function detRetry(){if(DET&&DET.rt){try{localStorage.removeItem('st_det2_'+DET.rt[2])}catch(e){}loadBB(...DET.rt)}}
+function loadFR(i){DM='map';tab='map';curR=i;const r=FR[i];loadBB(r.n,r.b,r.id,i)}
+function detRetry(){DM='map';tab='map';if(DET&&DET.rt){try{localStorage.removeItem('st_det2_'+DET.rt[2])}catch(e){}loadBB(...DET.rt)}}
 function loadDet(la,lo,name,r){const d=r/111320;loadBB(name,[la-d,lo-d*1.45,la+d,lo+d*1.45],'c2_'+name+'_'+r,null)}
-async function findArea(q){if(!q.trim())return;tab='map';DET={name:q,status:'Suche …'};render();try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+' Skigebiet'));const j=await r.json();if(!j.length){DET={name:q,status:'Ort nicht gefunden.'};render();return}loadDet(+j[0].lat,+j[0].lon,q,7000)}catch(e){DET={name:q,status:'Suche nicht möglich. Das klappt nur mit Internet.'};render()}}
-function here(){tab='map';navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>loadDet(p.coords.latitude,p.coords.longitude,'Meine Position',7000),()=>alert('Kein Standort verfügbar.')):alert('Kein GPS verfügbar.')}
+async function findArea(q){if(!q.trim())return;DM='map';tab='map';DET={name:q,status:'Suche …'};render();try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q+' Skigebiet'));const j=await r.json();if(!j.length){DET={name:q,status:'Ort nicht gefunden.'};render();return}loadDet(+j[0].lat,+j[0].lon,q,7000)}catch(e){DET={name:q,status:'Suche nicht möglich. Das klappt nur mit Internet.'};render()}}
+function here(){DM='map';tab='map';navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>loadDet(p.coords.latitude,p.coords.longitude,'Meine Position',7000),()=>alert('Kein Standort verfügbar.')):alert('Kein GPS verfügbar.')}
 function pick(i,k){hlN=k==='p'?DET.PL[i].n:DET.lifts[i].n;render()}
 function mine(){const o={km:0,n:0,vert:0,days:0,tr:[]};if(!DET||!DET.bb)return o;hist.forEach(h=>{const P=h.pts||[];if(!P.length||!inBB({lat:P[0][0],lon:P[0][1]}))return;o.days++;o.n+=h.n;o.vert+=h.desc;o.tr.push(P);for(let i=1;i<P.length;i++)if(P[i][3]==='d')o.km+=hav({lat:P[i-1][0],lon:P[i-1][1]},{lat:P[i][0],lon:P[i][1]})/1000});return o}
 function detHTML(){
@@ -553,7 +553,7 @@ const wx=()=>`<div class="card"><div style="display:flex;justify-content:space-b
 <div class="grid" style="margin-top:10px">${kp(W.sv+' cm','Schnee Berg')}${kp(f1(W.n24,0)+' cm','Neuschnee 24 h')}${kp(W.pp+' %','Niederschlag')}${kp(f1(W.vis,0)+' km','Sicht · UV '+f1(W.uv,0))}</div>
 <div class="s" style="margin-top:8px">Schneehöhe Tal, Pistenzustand &amp; Vorhersage-Verlauf: ${W.live?'noch ohne Datenquelle (Demo)':'Demo'}.</div></div>`;
 function allStats(){const c=calc(pts);return c}
-function goRes(i){tab='map';loadDet(RES[i][1],RES[i][2],RES[i][0],7000)}
+function goRes(i){DM='map';tab='map';loadDet(RES[i][1],RES[i][2],RES[i][0],7000)}
 let DM='map';
 const V={
 home(){const c=allStats(),L=hist[0];return`<h1>${ico('snow',24)}Hallo, Skifahrer</h1>
@@ -567,10 +567,10 @@ ${DET?`<div class="s">${esc(DET.name)}: ${DET.status==='ok'?DET.pistes.length+' 
 ${S?`<div class="sb"><button class="btn o" onclick="pauseRec()">${S.paused?ico('play')+'Fortsetzen':ico('pause')+'Pause'}</button><button class="btn r" onclick="stop()">${ico('stop')}Beenden</button></div><button class="btn o" onclick="resetRec()">Aufzeichnung zurücksetzen</button>`:`<button class="btn" onclick="start(false)">Skitag starten (GPS)</button><button class="btn o" onclick="start(true)">Demo-Skitag simulieren</button>`}`},
 set(){const tg=(k,l,d)=>`<div class="row"><span>${l}${d?`<div class="s">${d}</div>`:''}</span><button class="tag chip ${ST[k]?'on':''}" onclick="sset('${k}',${!ST[k]})">${ST[k]?'An':'Aus'}</button></div>`,
 ch=(k,o)=>`<div style="padding:8px 0">${o.map(([v,l])=>`<button class="tag chip ${ST[k]===v?'on':''}" onclick="sset('${k}',${typeof v==='string'?`'${v}'`:v})">${l}</button>`).join('')}</div>`;
-return`<h1>Einstellungen</h1><h2>Tracking</h2><div class="card">${tg('gps','GPS-Tracking','Aus = keine GPS-Aufzeichnung möglich (Demo bleibt)')}${tg('auto','Automatische Aufzeichnung','Startet beim Öffnen der App automatisch')}${tg('ap','Automatische Pausenerkennung','Erkennt Stillstand &amp; Lift')}${tg('keep','Stille Schleife (Hintergrund)','Hält die Aufzeichnung bei gesperrtem Display aktiv – kann Spotify unterbrechen')}
+return`<h1>Einstellungen</h1><h2>Tracking</h2><div class="card">${tg('gps','GPS-Tracking','Aus = keine GPS-Aufzeichnung möglich (Demo bleibt)')}${tg('auto','Automatische Aufzeichnung','Startet beim Öffnen der App automatisch')}${tg('ap','Automatische Pausenerkennung','Erkennt Stillstand &amp; Lift')}<div class="row"><span>Hintergrundaufzeichnung<div class="s">Best effort: GPS wird beim Zurückkehren fortgesetzt. Bei gesperrtem Display kann iOS/Android den Browser anhalten.</div></span><span class="tag d">Web-Limit</span></div>
 ${S?`<div class="sb"><button class="btn o" onclick="pauseRec()">${S.paused?'Fortsetzen':'Pausieren'}</button><button class="btn r" onclick="stop()">Beenden</button></div><button class="btn o" onclick="resetRec()">Aktuelle Aufzeichnung zurücksetzen</button>`:`<button class="btn" onclick="start(false)">Tracking starten</button>`}</div>
 <h2>Anzeige</h2><div class="card"><div class="s">Design</div>${ch('th',[['dark','Dunkel'],['light','Hell']])}<div class="s">Einheiten</div>${ch('imp',[[false,'km/h · m · km'],[true,'mph · ft · mi']])}<div class="s">Kartenansicht</div>${ch('map',[['topo','Topo'],['osm','Straße'],['sat','Satellit']])}<div class="s">Standard-Zoom der Karte</div>${ch('zoom',[[12,'Weit'],[14,'Normal'],[16,'Nah']])}</div>
-<h2>Spotify</h2>${window.skSpSet?skSpSet():''}<h2>Daten</h2><div class="card"><div class="s">${hist.length} gespeicherte Skitage (automatisch beim Beenden)</div>${hist.map(h=>`<div class="row"><span>${ds(h.date)} · ${esc(h.area)}<div class="s">${f1(h.dist)} km · ${h.n} Abf.${h.demo?' · DEMO':''}</div></span><span><button class="tag" onclick="expDay(${h.id})">Export</button><button class="tag d" onclick="delDay(${h.id})">Löschen</button></span></div>`).join('')}
+<h2>Spotify</h2><div class="s" style="margin:0 2px 8px">Spotify läuft in der offiziellen Spotify-App. SkiTrack steuert das aktive Gerät; die Web-App startet keinen eigenen Audioplayer.</div>${window.skSpSet?skSpSet():''}<h2>Daten</h2><div class="card"><div class="s">${hist.length} gespeicherte Skitage (automatisch beim Beenden)</div>${hist.map(h=>`<div class="row"><span>${ds(h.date)} · ${esc(h.area)}<div class="s">${f1(h.dist)} km · ${h.n} Abf.${h.demo?' · DEMO':''}</div></span><span><button class="tag" onclick="expDay(${h.id})">Export</button><button class="tag d" onclick="delDay(${h.id})">Löschen</button></span></div>`).join('')}
 <button class="btn o" onclick="exp()">Alle Daten exportieren (JSON)</button><div id="ex"></div><button class="btn r" onclick="resetAll()">Gesamte Statistik zurücksetzen</button></div>
 <h2>Allgemein</h2><div class="card">${tg('notif','Benachrichtigungen','Hinweis beim Speichern eines Skitags (nicht überall verfügbar)')}<div class="row"><span>Konto</span><button class="tag chip on" onclick="skAcc()">${window.SK_NAME?esc(window.SK_NAME):'Anmelden'}</button></div><div class="row"><span>Sprache</span><span><button class="tag chip ${window.SK_LANG==='de'?'on':''}" onclick="skSetLang('de')">Deutsch</button><button class="tag chip ${window.SK_LANG==='en'?'on':''}" onclick="skSetLang('en')">English</button></span></div><button class="btn o" onclick="resetSet()">Einstellungen zurücksetzen</button></div>`},
 map(){DM='map';return`<h1>Karte</h1>${detHTML()}<h2>Deine Strecken</h2><canvas id="map"></canvas><div class="card" style="margin-top:10px"><div class="s">Jede Abfahrt hat eine eigene Farbe · Lifte gestrichelt grau · Punkt = aktuelle Position · Höhen aus den Messdaten.</div></div>`},
@@ -605,18 +605,11 @@ setInterval(()=>{if(!S||document.activeElement.tagName==='INPUT')return;if(tab==
 let _sv=0;
 function saveLive(force){if(!S)return;const n=Date.now();if(!force&&n-_sv<5000)return;_sv=n;LS('st_live',{S,cur,rc,pts:pts.map(p=>[p.t,+p.lat.toFixed(6),+p.lon.toFixed(6),+(+p.alt).toFixed(1),+(p.spd||0).toFixed(2),+(p.d||0).toFixed(1),p.st,p.rid])})}
 function gpsWatch(){watch=navigator.geolocation.watchPosition(p=>{const c=p.coords;acc=c.accuracy;addFix({t:p.timestamp,lat:c.latitude,lon:c.longitude,alt:c.altitude!=null?c.altitude:(pts.length?pts[pts.length-1].alt:0),spd:c.speed,acc:c.accuracy})},e=>{acc='Fehler: '+(e.code==1?'Standortzugriff verweigert (Browser-/iOS-Einstellungen prüfen)':e.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}
-/* Hintergrund-Trick: stille Audio-Schleife haelt die Seite waehrend der Aufzeichnung aktiv */
-let _ka=null;
-function skWav(){const n=8000,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);const u=new Uint8Array(b);u.fill(128,44);let t='';for(let i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return'data:audio/wav;base64,'+btoa(t)}
-function skKeep(on){
- if(on&&!ST.keep)return;
- if(!on){const a=_ka;_ka=null;if(a)try{a.pause()}catch(e){}try{if(navigator.mediaSession){navigator.mediaSession.playbackState='none';navigator.mediaSession.metadata=null}}catch(e){}return}
- if(!_ka){_ka=new Audio(skWav());_ka.loop=true;_ka.setAttribute('playsinline','');_ka.addEventListener('pause',()=>{setTimeout(()=>{if(_ka&&S)_ka.play().catch(()=>{})},500)})}
- const go=()=>_ka&&_ka.play().then(()=>{try{if(navigator.mediaSession){navigator.mediaSession.metadata=new MediaMetadata({title:'SkiTrack',artist:'Aufzeichnung läuft'});navigator.mediaSession.playbackState='playing';['pause','stop'].forEach(a=>{try{navigator.mediaSession.setActionHandler(a,()=>{_ka&&_ka.play()})}catch(e){}})}}catch(e){}}).catch(()=>{const f=()=>{if(S&&_ka)go()};['touchend','pointerup','click','keydown'].forEach(t=>addEventListener(t,f,{once:true,capture:true}))});
- go()}
-async function resumeGps(){skKeep(1);try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}gpsWatch()}
+/* Web-Apps duerfen GPS im Hintergrund nicht erzwingen. Keine stille Audio-Schleife: sie stoert Spotify und ist keine verlaessliche Hintergrund-API. */
+function skKeep(on){if(!on)saveLive(true)}
+async function resumeGps(){gpsWatch();saveLive(true)}
 addEventListener('pagehide',()=>saveLive(true));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)return saveLive(true);if(S&&S.gps&&_ka&&_ka.paused)_ka.play().catch(()=>{});if(S&&S.gps&&navigator.wakeLock&&!(wl&&!wl.released))navigator.wakeLock.request('screen').then(x=>wl=x).catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveLive(true);return}if(S&&S.gps&&navigator.geolocation){if(watch!=null)try{navigator.geolocation.clearWatch(watch)}catch(e){}watch=null;gpsWatch()}saveLive(true);if(window.skSp&&window.skSp.refresh)window.skSp.refresh()});
 document.addEventListener('DOMContentLoaded',()=>{if(typeof L!=='undefined'&&(tab==='track'||tab==='areas'))render()});
 const lv=LS('st_live');if(lv&&lv.pts&&lv.pts.length>8){pts=lv.pts.map(p=>Array.isArray(p)?{t:p[0],lat:p[1],lon:p[2],alt:p[3],spd:p[4],d:p[5],st:p[6],rid:p[7],acc:5}:p);cur=lv.cur||'rest';rc=lv.rc||0;S=null;if(lv.S&&!lv.S.demo&&ST.gps&&navigator.geolocation){S=lv.S;tab='track'}}
 render();if(S)resumeGps();loadW();detectLoc();if(ST.auto&&ST.gps&&!S)setTimeout(()=>start(false),600);
@@ -739,7 +732,7 @@ const html=()=>{if(!T)return'';const t=NP&&NP.item,ar=t?(t.artists||[{name:t.sho
 const draw=()=>{const e=$('#spp');if(e)e.innerHTML=html()};
 async function poll(){if(!T||document.hidden)return;const r=await api('/me/player');msg=r.err||'';if(!r.err)NP=r.item?r:null;draw()}
 window.skSpHTML=()=>{if(T)setTimeout(poll,50);return html()};
-window.skSpSet=()=>'<div class="card">'+(T?'<div class="row"><span>Spotify</span><b style="color:var(--g)">Verbunden</b></div><button class="btn o" onclick="skSp.web()">'+(PL?'Spotify spielt in der App':'Spotify in der App abspielen (Premium)')+'</button><button class="btn o" onclick="skSp.out()">Trennen</button>'+(T.s&&T.s.indexOf('streaming')<0?'<div class="s" style="color:var(--y);margin-top:6px">Neue Berechtigungen nötig: bitte trennen und neu verbinden.</div>':''):'<div class="s">1. Auf developer.spotify.com eine App anlegen und diese Redirect-URI eintragen:<br><b style="word-break:break-all;color:var(--t)">'+esc(RU())+'</b><br>2. Dein Konto unter „User Management“ der App eintragen<br>3. Client-ID hier einfügen:</div><input value="'+esc(cid())+'" oninput="localStorage.setItem(\'st_sp_cid\',this.value)" placeholder="Client-ID" style="width:100%;margin-top:8px;background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:12px;font-size:15px"><button class="btn" onclick="skSp.in()">Mit Spotify verbinden</button>')+(msg?'<div class="s" style="margin-top:6px">'+esc(msg)+'</div>':'')+'</div>';
+window.skSpSet=()=>'<div class="card">'+(T?'<div class="row"><span>Spotify</span><b style="color:var(--g)">Verbunden</b></div><button class="btn o" onclick="skSp.web()">Spotify-App verbinden / Status prüfen</button><button class="btn o" onclick="skSp.out()">Trennen</button>':'<div class="s">1. Auf developer.spotify.com eine App anlegen und diese Redirect-URI eintragen:<br><b style="word-break:break-all;color:var(--t)">'+esc(RU())+'</b><br>2. Dein Konto unter „User Management“ der App eintragen<br>3. Client-ID hier einfügen:</div><input value="'+esc(cid())+'" oninput="localStorage.setItem(\'st_sp_cid\',this.value)" placeholder="Client-ID" style="width:100%;margin-top:8px;background:var(--c2);color:var(--t);border:0;border-radius:12px;padding:12px;font-size:15px"><button class="btn" onclick="skSp.in()">Mit Spotify verbinden</button>')+(msg?'<div class="s" style="margin-top:6px">'+esc(msg)+'</div>':'')+'</div>';
 function initWeb(){if(PL||!T)return;
  const go=()=>{PL=new Spotify.Player({name:'SkiTrack',volume:.8,getOAuthToken:async cb=>{if(Date.now()>T.e)try{await tok({client_id:cid(),grant_type:'refresh_token',refresh_token:T.r})}catch(e){}cb(T.a)}});
   PL.addListener('ready',({device_id})=>{DID=device_id;msg='';api('/me/player','PUT',{device_ids:[device_id],play:false}).then(()=>setTimeout(poll,800))});PL.addListener('not_ready',()=>{DID=null});
@@ -747,17 +740,17 @@ function initWeb(){if(PL||!T)return;
  if(window.Spotify)go();else{window.onSpotifyWebPlaybackSDKReady=go;const s=document.createElement('script');s.src='https://sdk.scdn.co/spotify-player.js';document.head.appendChild(s)}}
 window.skSp={
  async in(){const c=cid();if(!c){msg='Bitte zuerst die Client-ID eintragen.';return rr()}const v=b64(crypto.getRandomValues(new Uint8Array(48))),ch=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));ls('st_sp_v',v);
-  location.href=A+'/authorize?'+new URLSearchParams({client_id:c,response_type:'code',redirect_uri:RU(),code_challenge_method:'S256',code_challenge:ch,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing streaming user-read-email user-read-private playlist-read-private'})},
- web(){ls('st_sp_web','1');try{PL&&PL.activateElement()}catch(e){}initWeb();msg=PL?'':'Player wird gestartet …';rr()},
+  location.href=A+'/authorize?'+new URLSearchParams({client_id:c,response_type:'code',redirect_uri:RU(),code_challenge_method:'S256',code_challenge:ch,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-email user-read-private playlist-read-private'})},
+ async web(){const r=await api('/me/player');if(r.err){msg=r.err}else{NP=r.item?r:null;msg=r&&r.device?'Spotify-Gerät verbunden: '+(r.device.name||'aktiv'):'Öffne Spotify auf diesem Gerät und starte einmal Musik. Danach kann SkiTrack die Wiedergabe steuern.'}rr()},
  async pl(){SH=!SH;if(SH&&!PLS.length){const r=await api('/me/playlists?limit=20');PLS=r.items||[];if(r.err)msg=r.err}draw()},
- async play(i){try{PL&&PL.activateElement()}catch(e){}const r=await api('/me/player/play'+(DID?'?device_id='+DID:''),'PUT',{context_uri:PLS[i].uri});msg=r.err||'';SH=0;setTimeout(poll,900);draw()},
+ async play(i){const r=await api('/me/player/play','PUT',{context_uri:PLS[i].uri});msg=r.err||'';SH=0;setTimeout(poll,900);draw()},
  out(){T=null;NP=null;ls('st_sp_t','null');rr()},
- async pp(){const pl=NP&&NP.is_playing;try{PL&&PL.activateElement()}catch(e){}const r=await api('/me/player/'+(pl?'pause':'play')+(DID&&!pl?'?device_id='+DID:''),'PUT');msg=r.err||'';setTimeout(poll,700);draw()},
- async c(x){const r=await api('/me/player/'+x,'POST');msg=r.err||'';setTimeout(poll,900);draw()}};
+ async pp(){const pl=NP&&NP.is_playing;const r=await api('/me/player/'+(pl?'pause':'play'),'PUT');msg=r.err||'';setTimeout(poll,700);draw()},
+ async c(x){const r=await api('/me/player/'+x,'POST');msg=r.err||'';setTimeout(poll,900);draw()},refresh:poll};
 (async()=>{const q=new URLSearchParams(location.search),code=q.get('code'),er=q.get('error');if(!code&&!er)return;history.replaceState(null,'',location.pathname+location.hash);
  if(er){msg='Spotify: '+er;return}
  try{await tok({client_id:cid(),grant_type:'authorization_code',code,redirect_uri:RU(),code_verifier:ls('st_sp_v')||''});msg=''}catch(e){msg='Anmeldung fehlgeschlagen: '+e.message}rr()})();
-if(T&&ls('st_sp_web')==='1')setTimeout(initWeb,1500);
+if(T)setTimeout(poll,900);
 setInterval(()=>{if(typeof tab!=='undefined'&&tab==='track')poll()},5000);
 })();
 </script>
@@ -822,7 +815,7 @@ addEventListener('load',()=>setTimeout(()=>{if(!dp&&(ios||/android|mobile/i.test
 <script>
 (()=>{
  'use strict';
- const APP_VERSION='3.0.0', UPDATE_URL=new URL('version.json',location.href).href;
+ const APP_VERSION='3.1.0', UPDATE_URL=new URL('version.json',location.href).href;
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const icon=(name)=>{const paths={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',cloud:'<path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 11a3.5 3.5 0 0 1-1 7Z"/>',globe2:'<circle cx="12" cy="12" r="9"/>'};return '<svg class="sk-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(paths[name]||paths.globe2)+'</svg>'};
  window.skUiIcon=icon;
